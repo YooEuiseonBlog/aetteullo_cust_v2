@@ -10,9 +10,9 @@ import 'package:provider/provider.dart';
 /// 자바 HomeController의 '/api/v1/mobile/home/orderHistList' 엔드포인트와 통신하는 API 서비스 클래스
 class CommonService {
   Future<int> _fetchBkCnt() async {
-    final response = await DioCookieClient.http.get('/mobile/basket/count');
+    final response = await DioCookieClient.http.get('/bskt/cnt');
     if (response.statusCode == 200) {
-      return (response.data as Map<String, dynamic>)['count'] as int;
+      return (response.data as Map<String, dynamic>)['cnt'] as int;
     }
     throw Exception(
       'Failed to fetch basket count: HTTP ${response.statusCode}',
@@ -21,7 +21,7 @@ class CommonService {
 
   Future<User> _fetchUser() async {
     try {
-      final response = await DioCookieClient.http.get('/mobile/user');
+      final response = await DioCookieClient.http.get('/auth/me');
       return User.fromJson(response.data);
     } catch (e) {
       debugPrint('_fetchUser error: $e');
