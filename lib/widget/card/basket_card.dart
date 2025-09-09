@@ -7,11 +7,12 @@ class BasketCard extends StatelessWidget {
   final String itemNm;
   final double price;
   final double originalPrice;
-  final double rate;
+  final double? rate;
   final double qty;
   final String image;
   final String mnfct;
-  final String promoYn;
+  final bool isPromo;
+  final bool? isLiked;
   final VoidCallback? onCheckoutPressed; // 구매하기 버튼
   final VoidCallback? onEditOptionsPressed; // 옵션/수량 변경 버튼
   final ValueChanged<bool?>? onCheckedChanged; // 체크박스 상태 변경
@@ -32,8 +33,9 @@ class BasketCard extends StatelessWidget {
     this.onEditOptionsPressed,
     this.onImageTap,
     required this.originalPrice,
-    required this.promoYn,
-    required this.rate, // 생성자에 포함
+    required this.isPromo,
+    this.isLiked,
+    this.rate,
   });
 
   @override
@@ -109,14 +111,15 @@ class BasketCard extends StatelessWidget {
                                     fontSize: 14,
                                   ),
                                 ),
-                                Text(
-                                  mnfct,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.normal,
-                                    fontSize: 15,
-                                    color: Colors.black87,
+                                if (mnfct.isNotEmpty)
+                                  Text(
+                                    mnfct,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.normal,
+                                      fontSize: 15,
+                                      color: Colors.black87,
+                                    ),
                                   ),
-                                ),
                                 Text(
                                   '수량: ${qty.toInt()}개',
                                   style: const TextStyle(
@@ -129,7 +132,7 @@ class BasketCard extends StatelessWidget {
                             ),
 
                             // 하단 가격
-                            if (promoYn == 'Y') ...[
+                            if (isPromo) ...[
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -148,7 +151,7 @@ class BasketCard extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 10),
                                       Text(
-                                        '${(rate).toInt()}%',
+                                        '${(rate)?.toInt()}%',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 15,

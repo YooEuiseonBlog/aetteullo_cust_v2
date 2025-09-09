@@ -53,8 +53,7 @@ class _LikeTabState extends State<LikeTab> {
     }
   }
 
-  Future<void> _toggleLikeState({required Map<String, dynamic> item}) async {
-    final itemId = item['itemId'] as int;
+  Future<void> _toggleLike({required Map<String, dynamic> item}) async {
     try {
       await _itemService.toggleLike(items: [item]);
       _loadLikeItems();
@@ -63,12 +62,14 @@ class _LikeTabState extends State<LikeTab> {
     }
   }
 
-  Future<void> _addBasketItem({required Map<String, dynamic> item}) async {
+  Future<void> _saveBsktItems({
+    required List<Map<String, dynamic>> items,
+  }) async {
     if (_isSubmitting) return;
 
     setState(() => _isSubmitting = true);
     try {
-      await _basketService.saveBasketItems(items: [item], context: context);
+      await _basketService.upsertBsktItems(items: items, context: context);
 
       if (mounted) {
         ScaffoldMessenger.of(
@@ -183,7 +184,7 @@ class _LikeTabState extends State<LikeTab> {
 
     if (result != null && result) {
       item['qty'] = currentQty.toDouble();
-      await _addBasketItem(item: item);
+      await _saveBsktItems(items: [item]);
     }
   }
 
@@ -213,7 +214,7 @@ class _LikeTabState extends State<LikeTab> {
                     return ItemCardV4(
                       item: item,
                       onDelete: () {
-                        _toggleLikeState(item: item);
+                        _toggleLike(item: item);
                       },
                       onClickBtn: () {
                         _showQtyDialog(item: item);

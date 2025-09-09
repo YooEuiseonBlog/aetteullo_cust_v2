@@ -50,12 +50,14 @@ class _PromotionTabState extends State<PromotionTab> {
     }
   }
 
-  Future<void> _addBasketItem({required Map<String, dynamic> item}) async {
+  Future<void> _saveBsktItems({
+    required List<Map<String, dynamic>> items,
+  }) async {
     if (_isSubmitting) return;
 
     setState(() => _isSubmitting = true);
     try {
-      await _basketService.saveBasketItems(items: [item], context: context);
+      await _basketService.upsertBsktItems(items: items, context: context);
 
       if (mounted) {
         ScaffoldMessenger.of(
@@ -170,7 +172,7 @@ class _PromotionTabState extends State<PromotionTab> {
 
     if (result != null && result) {
       item['qty'] = currentQty.toDouble();
-      await _addBasketItem(item: item);
+      await _saveBsktItems(items: [item]);
     }
   }
 

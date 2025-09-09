@@ -48,12 +48,14 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
     }
   }
 
-  Future<void> _addBasketItem({required Map<String, dynamic> item}) async {
+  Future<void> _saveBsktItem({
+    required List<Map<String, dynamic>> items,
+  }) async {
     if (_isSubmitting) return;
 
     setState(() => _isSubmitting = true);
     try {
-      await _basketService.saveBasketItems(items: [item], context: context);
+      await _basketService.upsertBsktItems(items: items, context: context);
 
       if (mounted) {
         ScaffoldMessenger.of(
@@ -168,7 +170,7 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
 
     if (result != null && result) {
       item['qty'] = currentQty.toDouble();
-      await _addBasketItem(item: item);
+      await _saveBsktItem(items: [item]);
     }
   }
 

@@ -2,23 +2,22 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 class FilterSheet extends StatefulWidget {
-  // initialCategories 타입을 Map 리스트로 변경
-  final List<Map<String, dynamic>> initialCategories;
-  final List<Map<String, dynamic>>? mainCtgry;
-  final List<Map<String, dynamic>>? midCtgry;
-  final List<Map<String, dynamic>>? subCtgry;
+  // String 리스트로 변경
+  final List<String> initialCategories;
+  final List<String>? mainCtgry;
+  final List<String>? midCtgry;
+  final List<String>? subCtgry;
   final RangeValues initialRange;
-  final void Function(List<Map<String, dynamic>> categories, RangeValues? range)
-  onApply;
+  final void Function(List<String> categories, RangeValues? range)? onApply;
 
   const FilterSheet({
     super.key,
-    this.initialCategories = const <Map<String, dynamic>>[],
+    this.initialCategories = const <String>[],
     this.initialRange = const RangeValues(0, 100000),
-    required this.onApply,
-    required this.mainCtgry,
-    required this.midCtgry,
-    required this.subCtgry,
+    this.onApply,
+    this.mainCtgry,
+    this.midCtgry,
+    this.subCtgry,
   });
 
   @override
@@ -29,11 +28,9 @@ class _FilterSheetState extends State<FilterSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final List<String> _tabs = ['카테고리', '가격'];
-  late List<Map<String, dynamic>> _mainCategories;
-  // late List<Map<String, dynamic>> _midCategories;
-  // late List<Map<String, dynamic>> _subCategories;
-  // _selectedCategories 타입도 Map 리스트로 변경
-  late List<Map<String, dynamic>> _selectedCategories;
+  late List<String> _mainCategories;
+  // String 리스트로 변경
+  late List<String> _selectedCategories;
   late RangeValues _selectedRange;
   static const double _rangeMin = 0;
   static const double _rangeMax = 100000;
@@ -42,14 +39,10 @@ class _FilterSheetState extends State<FilterSheet>
   void initState() {
     super.initState();
     _tabController = TabController(length: _tabs.length, vsync: this);
-    // Map 리스트 복사
-    _selectedCategories = List<Map<String, dynamic>>.from(
-      widget.initialCategories,
-    );
+    // String 리스트 복사
+    _selectedCategories = List<String>.from(widget.initialCategories);
     _selectedRange = widget.initialRange;
     _mainCategories = widget.mainCtgry ?? [];
-    // _midCategories = widget.midCtgry ?? [];
-    // _subCategories = widget.subCtgry ?? [];
   }
 
   @override
@@ -128,7 +121,7 @@ class _FilterSheetState extends State<FilterSheet>
                         children: _mainCategories.map((cat) {
                           final selected = _selectedCategories.contains(cat);
                           return _MobileFilterChip(
-                            label: cat['name'],
+                            label: cat, // String을 직접 사용
                             selected: selected,
                             onSelected: (sel) => setState(() {
                               sel
@@ -217,7 +210,7 @@ class _FilterSheetState extends State<FilterSheet>
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: _MobileChip(
-                              label: cat['name'],
+                              label: cat, // String을 직접 사용
                               onDeleted: () => setState(
                                 () => _selectedCategories.remove(cat),
                               ),
@@ -255,7 +248,7 @@ class _FilterSheetState extends State<FilterSheet>
                 ),
                 onPressed: () {
                   final sendRange = _hasCustomRange ? _selectedRange : null;
-                  widget.onApply(_selectedCategories, sendRange);
+                  widget.onApply?.call(_selectedCategories, sendRange);
                   Navigator.of(context).pop();
                 },
                 child: const Text('적용'),
@@ -268,14 +261,10 @@ class _FilterSheetState extends State<FilterSheet>
   }
 }
 
+// _MobileFilterChip과 _MobileChip은 변경 없음
 class _MobileFilterChip extends StatelessWidget {
-  /// 칩에 표시할 텍스트
   final String label;
-
-  /// 선택 여부
   final bool selected;
-
-  /// 선택/해제 시 호출될 콜백
   final ValueChanged<bool> onSelected;
 
   const _MobileFilterChip({
@@ -309,10 +298,7 @@ class _MobileFilterChip extends StatelessWidget {
 }
 
 class _MobileChip extends StatelessWidget {
-  /// Chip에 표시할 텍스트
   final String label;
-
-  /// 삭제(닫기) 버튼이 눌렸을 때 호출되는 콜백
   final VoidCallback? onDeleted;
 
   const _MobileChip({required this.label, this.onDeleted});

@@ -46,7 +46,7 @@ class _BasketScreenState extends State<BasketScreen> {
   void loadBkItems() async {
     try {
       _isLoading = true;
-      final bkItems = await _basketService.selectBasketItemList();
+      final bkItems = await _basketService.selectBsktItemList();
 
       setState(() {
         _bkItems = bkItems.map((i) => {...i, 'selected': false}).toList();
@@ -74,7 +74,7 @@ class _BasketScreenState extends State<BasketScreen> {
   }
 
   Future<void> onTapClose({required Map<String, dynamic> item}) async {
-    await _basketService.deleteBasketItems(items: [item], context: context);
+    await _basketService.deleteBsktItems(items: [item], context: context);
     setState(() {
       _bkItems.removeWhere(
         (i) =>
@@ -97,7 +97,7 @@ class _BasketScreenState extends State<BasketScreen> {
     setState(() => _isLoading = true);
     try {
       // 1) 서버에 삭제 요청 (getter 반환 리스트 사용)
-      await _basketService.deleteBasketItems(items: items, context: context);
+      await _basketService.deleteBsktItems(items: items, context: context);
 
       // 2) 로컬 목록 갱신 및 선택 초기화
       setState(() {
@@ -238,14 +238,11 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Future<void> _updateBkItem({required int itemId, required double qty}) async {
+  Future<void> _saveBsktItems({
+    required List<Map<String, dynamic>> items,
+  }) async {
     try {
-      await _basketService.updateBasketItems(
-        items: [
-          {'itemId': itemId, 'qty': qty},
-        ],
-        context: context,
-      );
+      await _basketService.upsertBsktItems(items: items, context: context);
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -348,14 +345,9 @@ class _BasketScreenState extends State<BasketScreen> {
                           onPressed: selectedQty != originalQty
                               ? () async {
                                   setState(() {
-                                    item['bkQty'] = selectedQty;
+                                    item['qty'] = selectedQty;
                                   });
-
-                                  _updateBkItem(
-                                    itemId: item['itemId'],
-                                    qty: item['bkQty'],
-                                  );
-
+                                  _saveBsktItems(items: [item]);
                                   Navigator.of(context).pop();
                                 }
                               : null,
@@ -510,12 +502,12 @@ class _BasketScreenState extends State<BasketScreen> {
                         isChecked: bkItem['selected'],
                         itemNm: bkItem['itemNm'],
                         price: bkItem['price'] ?? 0.0,
-                        qty: bkItem['bkQty'] as double? ?? 0.0,
-                        image: bkItem['image1'],
+                        qty: bkItem['qty'] as double? ?? 0.0,
+                        image: bkItem['img1'],
                         mnfct: bkItem['mnfct'],
-                        promoYn: bkItem['promoYn'],
+                        isPromo: bkItem['isPromo'],
                         originalPrice: bkItem['originalPrice'],
-                        rate: bkItem['rate'],
+                        rate: bkItem['rate'] as double?,
                         onEditOptionsPressed: () {
                           showOptionSheet(item: bkItem);
                         },

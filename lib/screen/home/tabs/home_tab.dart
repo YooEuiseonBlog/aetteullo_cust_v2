@@ -2,7 +2,6 @@ import 'package:aetteullo_cust/constant/default_settings.dart';
 import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/screen/order/order_list_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
-import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/card/item_card.dart';
 import 'package:aetteullo_cust/widget/carousel/asset_carousel.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,6 @@ class HomeTab extends StatefulWidget {
 }
 
 class _HomeTabState extends State<HomeTab> {
-  final ItemService _itemService = ItemService();
   final BasketService _basketService = BasketService();
   bool _isLoading = false;
   List<Map<String, dynamic>> _recommendedItems = [];
@@ -27,7 +25,7 @@ class _HomeTabState extends State<HomeTab> {
       _isLoading = true;
     });
     try {
-      await _basketService.saveBasketItems(items: [item], context: context);
+      await _basketService.upsertBsktItems(items: [item], context: context);
 
       if (mounted) {
         ScaffoldMessenger.of(

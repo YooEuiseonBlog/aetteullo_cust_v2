@@ -71,7 +71,7 @@ class _ItemScreenState extends State<ItemScreen> {
     _isLoading = true;
 
     try {
-      await _basketService.saveBasketItems(items: [_item], context: context);
+      await _basketService.upsertBsktItems(items: [_item], context: context);
       msg = "장바구니에 품목을 추가했습니다.";
     } on DioException catch (e) {
       debugPrint("error: $e");
@@ -126,10 +126,10 @@ class _ItemScreenState extends State<ItemScreen> {
 
       // 로컬 상태 토글
       setState(() {
-        _item['like'] = _item['like'] == 'Y' ? 'N' : 'Y';
+        _item['isLiked'] = !_item['isLiked'];
         if (mounted) {
           final itemNm = _item['itemNm'] as String? ?? '';
-          final message = getLikeMessage(itemNm, _item['like'] as String);
+          final message = getLikeMessage(itemNm, _item['isLiked'] as bool);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(message)));

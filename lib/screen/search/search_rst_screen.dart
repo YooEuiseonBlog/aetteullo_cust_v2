@@ -161,12 +161,12 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
   }
 
   /// 장바구니에 선택된 아이템들 한꺼번에 추가
-  Future<void> _addBasketItems() async {
+  Future<void> _saveBasketItems() async {
     if (_isLaoding) return;
     try {
       _isLaoding = true;
 
-      await _basketService.saveBasketItems(
+      await _basketService.upsertBsktItems(
         items: _selectedItems,
         context: context,
       );
@@ -187,18 +187,19 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
 
   /// Item like 상태 토글
   void _toggleLikeState({required Map<String, dynamic> item}) async {
-    final itemId = item['itemId'] as int;
     final itemNm = item['itemNm'] as String;
-    final like = item['like'] as String? ?? 'N';
+    final isLiked = item['isLiked'] as bool;
     try {
       await _itemService.toggleLike(items: [item]);
-      if (mounted) {
+      if (!mounted) return;
+      setState(() {
+        item['isLiked'] = !isLiked;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$itemNm은 관심품목에 ${like == 'Y' ? '추가' : '제외'}하였습니다.'),
+            content: Text('$itemNm은 관심품목에 ${isLiked ? '추가' : '제외'}하였습니다.'),
           ),
         );
-      }
+      });
     } catch (e, stackTrace) {
       debugPrint('$e: $stackTrace');
       if (mounted) {
@@ -341,7 +342,7 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
                         return;
                       }
 
-                      await _addBasketItems();
+                      await _saveBasketItems();
 
                       if (!mounted) return;
 

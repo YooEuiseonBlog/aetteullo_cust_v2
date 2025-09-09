@@ -5,7 +5,6 @@ import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/observer/route_observer.dart';
 import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
-import 'package:aetteullo_cust/service/category_service.dart';
 import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/card/item_card_v2.dart';
@@ -30,20 +29,24 @@ class OrderListScreen extends StatefulWidget {
 }
 
 class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
-  final CategoryService _categoryService = CategoryService();
   final BasketService _basketService = BasketService();
   final ItemService _itemService = ItemService();
 
   final List<GlobalKey<ItemCardV2State>> _cardKeys = [];
   List<Map<String, dynamic>> _items = [];
-  Map<String, List<Map<String, dynamic>>> _categories = {};
+  List<String> get _mainCtgrys => _items
+      .map((i) => i['mainCtgry'] as String?)
+      .where((mainCtgry) => mainCtgry != null && mainCtgry.isNotEmpty)
+      .cast<String>()
+      .toSet()
+      .toList();
 
   // ─── 추가: 검색(로딩) 상태 플래그
   bool _isLoading = false;
   bool _submitting = false;
 
   // ① 선택된 카테고리와 가격 범위를 상태로 추가
-  final List<Map<String, dynamic>> _selectedCategories = [];
+  final List<String> _selectedCtgrys = [];
   // ② 선택된 가격 범위: 처음엔 null
   RangeValues? _selectedRange;
 
@@ -70,7 +73,6 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
   void initState() {
     super.initState();
     _loadItems(fixCtgry: widget.ctgry);
-    _getCategory();
     if (widget.ctgry == null ||
         (widget.ctgry != null && widget.ctgry!.isEmpty) ||
         widget.ctgry == '전체') {
@@ -132,13 +134,12 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
   }
 
   void _toggleLike({required Map<String, dynamic> item}) async {
-    final itemId = item['itemId'] as int;
     final itemNm = item['itemNm'] as String? ?? '';
-    final like = item['like'] as String? ?? 'N';
+    final isLiked = item['isLiked'] as bool? ?? false;
     try {
       await _itemService.toggleLike(items: [item]);
       if (mounted) {
-        final message = getLikeMessage(itemNm, like);
+        final message = getLikeMessage(itemNm, isLiked);
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(message)));
@@ -153,13 +154,13 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     }
   }
 
-  Future<void> _addBasketItems() async {
+  Future<void> _saveBsktItems() async {
     if (_submitting) return;
     setState(() {
       _submitting = true;
     });
     try {
-      await _basketService.saveBasketItems(
+      await _basketService.upsertBsktItems(
         items: _selectedItems,
         context: context,
       );
@@ -256,15 +257,15 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
       isScrollControlled: true,
       builder: (_) => FilterSheet(
         // 이미 선택된 상태를 초기값으로 넘겨주면 Sheet 열 때도 반영됩니다.
-        initialCategories: _selectedCategories,
+        initialCategories: _selectedCtgrys,
         initialRange: _selectedRange ?? const RangeValues(0, 100000),
-        mainCtgry: _categories['main'],
-        midCtgry: _categories['mid'],
-        subCtgry: _categories['sub'],
+        mainCtgry: _mainCtgrys,
+        midCtgry: [],
+        subCtgry: [],
         onApply: (cats, range) {
           // 2) 상태 업데이트
           setState(() {
-            _selectedCategories
+            _selectedCtgrys
               ..clear()
               ..addAll(cats);
             _selectedRange = range;
@@ -403,7 +404,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                                     },
                                   )
                                   .toList();
-                              await _basketService.saveBasketItems(
+                              await _basketService.upsertBsktItems(
                                 items: itemsToAdd,
                                 context: context,
                               );
@@ -433,44 +434,13 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
 
   /// 현재 선택된 카테고리·가격을 API 호출 인자 형태로 만들어 다시 로드
   void _applyFilters() {
-    // 레벨별 이름 리스트 추출
-    final mainList = _selectedCategories
-        .where((e) => e['level'] == 'main')
-        .map((e) => e['name'] as String)
-        .toList();
-    final midList = _selectedCategories
-        .where((e) => e['level'] == 'mid')
-        .map((e) => e['name'] as String)
-        .toList();
-    final subList = _selectedCategories
-        .where((e) => e['level'] == 'sub')
-        .map((e) => e['name'] as String)
-        .toList();
-
+    final mainList = _selectedCtgrys;
     _loadItems(
       fixCtgry: widget.ctgry,
       mainCtgrys: mainList.isNotEmpty ? mainList : null,
-      midCtgrys: midList.isNotEmpty ? midList : null,
-      subCtgrys: subList.isNotEmpty ? subList : null,
       minPrice: _selectedRange?.start,
       maxPrice: _selectedRange?.end,
     );
-  }
-
-  Future<void> _getCategory() async {
-    try {
-      final fetchedCtgry = await _categoryService.fetchCategory();
-      setState(() {
-        _categories = fetchedCtgry;
-      });
-    } on Exception catch (e) {
-      debugPrint("_getCategory error: $e");
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('카테고리 불러오기 중에 오류가 발생하였습니다.')),
-        );
-      }
-    }
   }
 
   @override
@@ -513,13 +483,13 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                   child: FilterBar(
                     chips: [
                       // 카테고리 Chip (오른쪽만 8px 간격)
-                      ..._selectedCategories.map(
-                        (cat) => Padding(
+                      ..._selectedCtgrys.map(
+                        (ctgry) => Padding(
                           padding: const EdgeInsets.only(right: 8.0),
                           child: MobileChip(
-                            label: cat['name'],
+                            label: ctgry,
                             onDeleted: () {
-                              setState(() => _selectedCategories.remove(cat));
+                              setState(() => _selectedCtgrys.remove(ctgry));
                               _applyFilters();
                             },
                           ),
@@ -571,7 +541,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                             item: item,
                             onLikeChanged: (newLike) {
                               setState(() {
-                                item['like'] = newLike;
+                                item['isLiked'] = newLike;
                                 _toggleLike(item: item);
                               });
                             },
@@ -634,7 +604,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                         return;
                       }
 
-                      await _addBasketItems();
+                      await _saveBsktItems();
 
                       if (!mounted) return;
 
