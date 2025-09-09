@@ -56,7 +56,7 @@ class _LikeTabState extends State<LikeTab> {
   Future<void> _toggleLikeState({required Map<String, dynamic> item}) async {
     final itemId = item['itemId'] as int;
     try {
-      await _itemService.toggleLikeState(itemId: itemId);
+      await _itemService.toggleLike(items: [item]);
       _loadLikeItems();
     } catch (e) {
       debugPrint('Error toggling like: $e');

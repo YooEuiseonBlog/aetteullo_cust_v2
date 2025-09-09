@@ -53,7 +53,8 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _getRandomItemList() async {
     try {
-      final rst = await _itemService.getRandomItemList();
+      // final rst = await _itemService.getRandomItemList();
+      final List<Map<String, dynamic>> rst = [];
       setState(() {
         _recommendedItems = rst;
       });

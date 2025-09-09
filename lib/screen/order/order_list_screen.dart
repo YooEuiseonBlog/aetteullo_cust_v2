@@ -136,7 +136,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     final itemNm = item['itemNm'] as String? ?? '';
     final like = item['like'] as String? ?? 'N';
     try {
-      await _itemService.toggleLikeState(itemId: itemId);
+      await _itemService.toggleLike(items: [item]);
       if (mounted) {
         final message = getLikeMessage(itemNm, like);
         ScaffoldMessenger.of(
@@ -181,9 +181,9 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
   Future<void> _loadItems({
     String? itemNm,
     String? fixCtgry,
-    List<String>? mainCtgries,
-    List<String>? midCtgries,
-    List<String>? subCtgries,
+    List<String>? mainCtgrys,
+    List<String>? midCtgrys,
+    List<String>? subCtgrys,
     List<String>? origins,
     List<String>? mnfctComs,
     List<int>? unitIds,
@@ -197,10 +197,9 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     try {
       final resp = await _itemService.searchItemList(
         itemNm: itemNm,
-        fixCtgry: fixCtgry,
-        mainCtgries: mainCtgries,
-        midCtgries: midCtgries,
-        subCtgries: subCtgries,
+        mainCtgrys: mainCtgrys,
+        midCtgrys: midCtgrys,
+        subCtgrys: subCtgrys,
         origins: origins,
         mnfcts: mnfctComs,
         unitIds: unitIds,
@@ -448,9 +447,9 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
 
     _loadItems(
       fixCtgry: widget.ctgry,
-      mainCtgries: mainList.isNotEmpty ? mainList : null,
-      midCtgries: midList.isNotEmpty ? midList : null,
-      subCtgries: subList.isNotEmpty ? subList : null,
+      mainCtgrys: mainList.isNotEmpty ? mainList : null,
+      midCtgrys: midList.isNotEmpty ? midList : null,
+      subCtgrys: subList.isNotEmpty ? subList : null,
       minPrice: _selectedRange?.start,
       maxPrice: _selectedRange?.end,
     );

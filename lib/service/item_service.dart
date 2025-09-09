@@ -4,9 +4,15 @@ import 'package:flutter/material.dart';
 
 class ItemService {
   // 좋아요(관심) 토글
-  Future<void> toggleLikeState({required int itemId}) async {
+  Future<void> toggleLike({required List<Map<String, dynamic>> items}) async {
+    if (items.isEmpty) return;
     try {
-      await DioCookieClient.http.post('/mobile/item/like/$itemId');
+      await DioCookieClient.http.post(
+        '/cust/item/like',
+        data: {
+          'items': items, // items를 객체로 감싸서 전송
+        },
+      );
     } on DioException catch (e) {
       debugPrint('toggleLikeState error: $e');
       rethrow;
@@ -15,54 +21,49 @@ class ItemService {
 
   Future<List<Map<String, dynamic>>> searchItemList({
     String? itemNm,
-    String? fixCtgry,
+    String? ptnrCd, // 추가
+    List<String>? mainCtgrys,
+    List<String>? midCtgrys,
+    List<String>? subCtgrys,
     List<int>? unitIds,
+    List<String>? unitNms, // 추가
     List<String>? origins,
     List<String>? mnfcts,
-    List<String>? mainCtgries,
-    List<String>? midCtgries,
-    List<String>? subCtgries,
     double? minPrice,
     double? maxPrice,
     String? sortBy,
-    String? sortDir,
+    String? sortOrder, // sortDir -> sortOrder로 변경
+    bool? isLiked, // 추가
+    bool? isPromo, // 추가
   }) async {
-    // 1) 쿼리 파라미터 구성
-    final query = <String, dynamic>{
-      if (fixCtgry != null && fixCtgry.isNotEmpty) 'fixCtgry': fixCtgry,
+    // 쿼리 파라미터 구성
+    final body = <String, dynamic>{
       if (itemNm != null && itemNm.isNotEmpty) 'itemNm': itemNm,
+      if (ptnrCd != null && ptnrCd.isNotEmpty) 'ptnrCd': ptnrCd,
+      if (mainCtgrys != null && mainCtgrys.isNotEmpty) 'mainCtgrys': mainCtgrys,
+      if (midCtgrys != null && midCtgrys.isNotEmpty) 'midCtgrys': midCtgrys,
+      if (subCtgrys != null && subCtgrys.isNotEmpty) 'subCtgrys': subCtgrys,
       if (unitIds != null && unitIds.isNotEmpty) 'unitIds': unitIds,
+      if (unitNms != null && unitNms.isNotEmpty) 'unitNms': unitNms,
       if (origins != null && origins.isNotEmpty) 'origins': origins,
       if (mnfcts != null && mnfcts.isNotEmpty) 'mnfcts': mnfcts,
-      if (mainCtgries != null && mainCtgries.isNotEmpty)
-        'mainCtgries': mainCtgries,
-      if (midCtgries != null && midCtgries.isNotEmpty) 'midCtgries': midCtgries,
-      if (subCtgries != null && subCtgries.isNotEmpty) 'subCtgries': subCtgries,
       if (minPrice != null) 'minPrice': minPrice,
       if (maxPrice != null) 'maxPrice': maxPrice,
       if (sortBy != null && sortBy.isNotEmpty) 'sortBy': sortBy,
-      if (sortDir != null && sortDir.isNotEmpty) 'sortDir': sortDir,
+      if (sortOrder != null && sortOrder.isNotEmpty) 'sortOrder': sortOrder,
+      if (isLiked != null) 'isLiked': isLiked,
+      if (isPromo != null) 'isPromo': isPromo,
     };
 
-    final resp = await DioCookieClient.http.get<List<dynamic>>(
-      '/mobile/item',
-      queryParameters: query,
-    );
-
-    return (resp.data ?? []).cast();
-  }
-
-  Future<List<Map<String, dynamic>>> getRandomItemList({int count = 5}) async {
     try {
-      final response = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/item/rand',
-        queryParameters: {'count': count},
+      final resp = await DioCookieClient.http.post<List<dynamic>>(
+        '/cust/item', // 엔드포인트 변경: GET -> POST
+        data: body, // queryParameters -> data로 변경
       );
-      final data = response.data;
 
-      return (data ?? []).cast<Map<String, dynamic>>();
+      return (resp.data ?? []).cast<Map<String, dynamic>>();
     } on DioException catch (e) {
-      throw Exception('Failed to fetch random items: ${e.message}');
+      throw Exception('Failed to search items: ${e.message}');
     } on FormatException catch (e) {
       throw Exception('Data parsing failed: ${e.message}');
     }

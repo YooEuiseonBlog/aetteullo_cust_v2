@@ -122,7 +122,7 @@ class _ItemScreenState extends State<ItemScreen> {
 
     // 서버 API 호출
     try {
-      await _itemService.toggleLikeState(itemId: _item['itemId']);
+      await _itemService.toggleLike(items: [_item]);
 
       // 로컬 상태 토글
       setState(() {

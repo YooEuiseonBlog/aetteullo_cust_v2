@@ -1,6 +1,5 @@
 import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/observer/route_observer.dart';
-import 'package:aetteullo_cust/screen/basket/basket_screen.dart';
 import 'package:aetteullo_cust/screen/search/search_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
 import 'package:aetteullo_cust/service/common_service.dart';
@@ -109,9 +108,9 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
   /// 여기서 itemNm에 검색어를 전달
   Future<void> _loadItems({
     String? itemNm,
-    List<String>? mainCtgries,
-    List<String>? midCtgries,
-    List<String>? subCtgries,
+    List<String>? mainCtgrys,
+    List<String>? midCtgrys,
+    List<String>? subCtgrys,
     List<String>? origins,
     List<String>? mnfctComs,
     List<int>? unitIds,
@@ -125,9 +124,9 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
     try {
       final responseItems = await _itemService.searchItemList(
         itemNm: itemNm,
-        mainCtgries: mainCtgries,
-        midCtgries: midCtgries,
-        subCtgries: subCtgries,
+        mainCtgrys: mainCtgrys,
+        midCtgrys: midCtgrys,
+        subCtgrys: subCtgrys,
         origins: origins,
         mnfcts: mnfctComs,
         unitIds: unitIds,
@@ -192,7 +191,7 @@ class _SearchRstScreenState extends State<SearchRstScreen> with RouteAware {
     final itemNm = item['itemNm'] as String;
     final like = item['like'] as String? ?? 'N';
     try {
-      await _itemService.toggleLikeState(itemId: itemId);
+      await _itemService.toggleLike(items: [item]);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
