@@ -1,103 +1,121 @@
 class User {
-  final int? userId;
+  final int? usrId;
   final String loginId;
-  final String userNm;
+  final String usrNm;
   final String phone;
+  final String custPhone;
   final String email;
-  final String industCd;
-  final String industNm;
+  final String custCd;
+  final String custNm;
+  final String custEmail;
+  final String custFax;
   final String ownerNm;
   final String bizType;
   final String bizKind;
-  final String zipCd;
-  final String addr;
-  final String addrDtl;
-  final int? gradeCd;
-  final String gradeNm;
-  final String userDiv;
-  final String userDivNm;
+  final String custZipCd;
+  final String custAddr;
+  final String custAddrDtl;
+  final int? custGrdId;
+  final String custGrdCd;
+  final String custGrdNm;
+  final String usrDiv;
+  final String usrDivNm;
 
   User({
-    required this.userId,
+    required this.usrId,
     required this.loginId,
-    required this.userNm,
+    required this.usrNm,
     required this.phone,
+    required this.custPhone,
     required this.email,
-    required this.industCd,
-    required this.industNm,
+    required this.custEmail,
+    required this.custFax,
+    required this.custCd,
+    required this.custNm,
     required this.ownerNm,
     required this.bizType,
     required this.bizKind,
-    required this.zipCd,
-    required this.addr,
-    required this.addrDtl,
-    required this.gradeCd,
-    required this.gradeNm,
-    required this.userDiv,
-    required this.userDivNm,
+    required this.custZipCd,
+    required this.custAddr,
+    required this.custAddrDtl,
+    required this.custGrdId,
+    required this.custGrdCd,
+    required this.custGrdNm,
+    required this.usrDiv,
+    required this.usrDivNm,
   });
 
   User.empty()
-    : userId = null,
+    : usrId = null,
       loginId = '',
-      userNm = '',
+      usrNm = '',
       phone = '',
+      custPhone = '',
       email = '',
-      industCd = '',
-      industNm = '',
+      custEmail = '',
+      custFax = '',
+      custCd = '',
+      custNm = '',
       ownerNm = '',
       bizType = '',
       bizKind = '',
-      zipCd = '',
-      addr = '',
-      addrDtl = '',
-      gradeCd = null,
-      gradeNm = '',
-      userDiv = '',
-      userDivNm = '';
+      custZipCd = '',
+      custAddr = '',
+      custAddrDtl = '',
+      custGrdId = null,
+      custGrdCd = '',
+      custGrdNm = '',
+      usrDiv = '',
+      usrDivNm = '';
 
   bool get isEmpty => loginId.isEmpty;
 
   factory User.fromJson(Map<String, dynamic> json) {
     String s(dynamic v) => v?.toString() ?? '';
     return User(
-      userId: json['userId'] as int?,
+      usrId: json['usrId'] as int?,
       loginId: s(json['loginId']),
-      userNm: s(json['userNm']),
+      usrNm: s(json['usrNm']),
       phone: s(json['phone']),
+      custPhone: s(json['custPhone']),
       email: s(json['email']),
-      industCd: s(json['industCd']),
-      industNm: s(json['industNm']),
+      custEmail: s(json['custEmail']),
+      custFax: s(json['custFax']),
+      custCd: s(json['custCd']),
+      custNm: s(json['custNm']),
       ownerNm: s(json['ownerNm']),
       bizType: s(json['bizType']),
       bizKind: s(json['bizKind']),
-      zipCd: s(json['zipCd']),
-      addr: s(json['addr']),
-      addrDtl: s(json['addrDtl']),
-      gradeCd: json['gradeCd'] as int?,
-      gradeNm: s(json['gradeNm']),
-      userDiv: s(json['userDiv']),
-      userDivNm: s(json['userDivNm']),
+      custZipCd: s(json['custZipCd']),
+      custAddr: s(json['custAddr']),
+      custAddrDtl: s(json['custAddrDtl']),
+      custGrdId: json['custGrdId'] as int?,
+      custGrdCd: s(json['custGrdCd']),
+      custGrdNm: s(json['custGrdNm']),
+      usrDiv: s(json['usrDiv']),
+      usrDivNm: s(json['usrDivNm']),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'userId': userId,
+    'usrId': usrId,
     'loginId': loginId,
-    'userNm': userNm,
+    'usrNm': usrNm,
     'phone': phone,
     'email': email,
-    'industCd': industCd,
-    'industNm': industNm,
+    'custEmail': custEmail,
+    'custFax': custFax,
+    'custCd': custCd,
+    'custNm': custNm,
     'ownerNm': ownerNm,
     'bizType': bizType,
     'bizKind': bizKind,
-    'zipCd': zipCd,
-    'addr': addr,
-    'addrDtl': addrDtl,
-    'gradeCd': gradeCd,
-    'gradeNm': gradeNm,
-    'userDiv': userDiv,
-    'userDivNm': userDivNm,
+    'custZipCd': custZipCd,
+    'custAddr': custAddr,
+    'custAddrDtl': custAddrDtl,
+    'custGrdId': custGrdId,
+    'custGrdNm': custGrdNm,
+    'usrDiv': usrDiv,
+    'usrDivNm': usrDivNm,
   };
 }

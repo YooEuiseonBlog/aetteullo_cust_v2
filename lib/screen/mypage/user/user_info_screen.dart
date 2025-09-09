@@ -47,7 +47,7 @@ class UserInfoScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   InfoField(
                     label: "사용자명",
-                    value: user.userNm,
+                    value: user.usrNm,
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),

@@ -35,7 +35,7 @@ class IndustryInfoScreen extends StatelessWidget {
                 children: [
                   InfoField(
                     label: "사업자명",
-                    value: user.industNm,
+                    value: user.custNm,
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),
@@ -49,7 +49,7 @@ class IndustryInfoScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   InfoField(
                     label: "주소",
-                    value: '${user.addr}\n${user.addrDtl}',
+                    value: '${user.custAddr}\n${user.custAddrDtl}',
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),

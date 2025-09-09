@@ -331,7 +331,7 @@ class _OrderHistScreenState extends State<OrderHistScreen>
               return OrderCard(
                 margin: const EdgeInsets.only(bottom: 5),
                 title: title,
-                receiver: context.read<UserProvider>().user.userNm,
+                receiver: context.read<UserProvider>().user.usrNm,
                 subDate: order['clDate'] != null
                     ? formatYyyyMMdd(order['clDate'], '.')
                     : null,

@@ -34,7 +34,7 @@ class _UserInfoEditScreenState extends State<UserInfoEditScreen> {
   void initState() {
     super.initState();
     _idController.text = widget.user.loginId;
-    _nameController.text = widget.user.userNm;
+    _nameController.text = widget.user.usrNm;
     _phoneController.text = widget.user.phone;
     _emailController.text = widget.user.email;
   }

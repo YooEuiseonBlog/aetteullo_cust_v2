@@ -76,11 +76,11 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
 
       // 컨트롤러·상태 초기화
       _mainAddressController.text = '';
-      _subAddressController.text = user?.addrDtl ?? '';
-      _zipCodeController.text = user?.zipCd ?? '';
-      _zipCd = user?.zipCd ?? '';
-      _mainAddr = user?.addr ?? '';
-      _subAddr = user?.addrDtl ?? '';
+      _subAddressController.text = user?.custAddrDtl ?? '';
+      _zipCodeController.text = user?.custZipCd ?? '';
+      _zipCd = user?.custZipCd ?? '';
+      _mainAddr = user?.custAddr ?? '';
+      _subAddr = user?.custAddrDtl ?? '';
 
       _isInit = false;
     }
@@ -485,7 +485,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Row(
                     children: [
                       Text(
-                        user?.userNm ?? '',
+                        user?.usrNm ?? '',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,

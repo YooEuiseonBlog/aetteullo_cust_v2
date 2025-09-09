@@ -163,8 +163,7 @@ class _BasketScreenState extends State<BasketScreen> {
       0,
       (sum, item) =>
           sum +
-          ((item['price'] as double? ?? 0.0) *
-              (item['bkQty'] as double? ?? 0.0)),
+          ((item['price'] as double? ?? 0.0) * (item['qty'] as double? ?? 0.0)),
     );
 
     return Container(

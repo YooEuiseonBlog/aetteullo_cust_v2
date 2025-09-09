@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen>
 
       // 사용자 정보와 장바구니 카운트 초기화
       _commonService.fetchUser(context);
-      // _commonService.fetchBasketCnt(context);
+      _commonService.fetchBasketCnt(context);
       // _commonService.getStat(context);
     });
   }

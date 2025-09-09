@@ -98,7 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
               );
 
               // 만약 내가 보낸 메세지가 아니면 자동으로 읽음 처리 요청
-              final int myId = context.read<UserProvider>().user.userId!;
+              final int myId = context.read<UserProvider>().user.usrId!;
               final int userId = msg['userId'] as int;
               final int chatContentId = msg['chatContentId'] as int;
 
@@ -146,7 +146,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final myId = context.read<UserProvider>().user.userId;
+    final myId = context.read<UserProvider>().user.usrId;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: MobileAppBar(
