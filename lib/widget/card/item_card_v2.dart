@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 class ItemCardV2 extends StatefulWidget {
   final Map<String, dynamic> item;
-  final ValueChanged<String> onLikeChanged;
+  final ValueChanged<bool>? onLikeChanged;
   final ValueChanged<int>? onQuantityChanged;
   final VoidCallback? onClick;
 
@@ -89,7 +89,7 @@ class ItemCardV2State extends State<ItemCardV2> {
   Widget build(BuildContext context) {
     final formattedPrice = formatCurrency(widget.item['price']);
     final formattedOriginalPrice = formatCurrency(widget.item['originalPrice']);
-    final like = widget.item['like'] as String? ?? 'N';
+    final isLiked = widget.item['isLiked'] as bool? ?? false;
 
     return Card(
       color: Colors.white,
@@ -106,7 +106,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                 // 1) 배경 이미지
                 Positioned.fill(
                   child: CachedNetworkImage(
-                    imageUrl: widget.item['image1'] ?? '',
+                    imageUrl: widget.item['img1'] ?? '',
                     fit: BoxFit.cover,
                     placeholder: (_, __) =>
                         const Center(child: CircularProgressIndicator()),
@@ -136,7 +136,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                   right: 8,
                   top: 8,
                   child: _LikeButton(
-                    like: like,
+                    isLiked: isLiked,
                     onChanged: widget.onLikeChanged,
                   ),
                 ),
@@ -184,7 +184,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -295,9 +295,9 @@ class ItemCardV2State extends State<ItemCardV2> {
 }
 
 class _LikeButton extends StatelessWidget {
-  final String? like;
-  final ValueChanged<String>? onChanged;
-  const _LikeButton({this.like = 'N', this.onChanged});
+  final bool isLiked;
+  final ValueChanged<bool>? onChanged;
+  const _LikeButton({this.isLiked = false, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -305,12 +305,10 @@ class _LikeButton extends StatelessWidget {
       onTap: () {
         // onChanged 콜백이 있을 때만 실행
         if (onChanged != null) {
-          // 현재 값의 반대값을 전달
-          final newValue = like == 'Y' ? 'N' : 'Y';
-          onChanged!.call(newValue);
+          onChanged!.call(!isLiked);
         }
       },
-      child: like == 'Y'
+      child: isLiked
           ? const Icon(Icons.favorite, size: 25, color: Colors.red)
           : const Icon(Icons.favorite_border, size: 25, color: Colors.white),
     );

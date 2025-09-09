@@ -74,7 +74,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     if (widget.ctgry == null ||
         (widget.ctgry != null && widget.ctgry!.isEmpty) ||
         widget.ctgry == '전체') {
-      _getItemSetList();
+      // _getItemSetList();
     }
 
     // 변경: 스크롤 리스너 등록
@@ -131,7 +131,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     }
   }
 
-  void _toggleLikeState({required Map<String, dynamic> item}) async {
+  void _toggleLike({required Map<String, dynamic> item}) async {
     final itemId = item['itemId'] as int;
     final itemNm = item['itemNm'] as String? ?? '';
     final like = item['like'] as String? ?? 'N';
@@ -197,7 +197,9 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
     try {
       final resp = await _itemService.searchItemList(
         itemNm: itemNm,
-        mainCtgrys: mainCtgrys,
+        mainCtgrys: fixCtgry != null && fixCtgry.isNotEmpty
+            ? [fixCtgry]
+            : mainCtgrys,
         midCtgrys: midCtgrys,
         subCtgrys: subCtgrys,
         origins: origins,
@@ -570,7 +572,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                             onLikeChanged: (newLike) {
                               setState(() {
                                 item['like'] = newLike;
-                                _toggleLikeState(item: item);
+                                _toggleLike(item: item);
                               });
                             },
                             onQuantityChanged: (newQty) {
