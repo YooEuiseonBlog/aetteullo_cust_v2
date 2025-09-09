@@ -34,7 +34,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   double get _totAmnt => _items.fold(
     0.0,
     (amnt, i) =>
-        amnt += (i['bkQty'] as double? ?? 0.0) * (i['price'] as double? ?? 0.0),
+        amnt += (i['qty'] as double? ?? 0.0) * (i['price'] as double? ?? 0.0),
   );
 
   User? user;
@@ -433,7 +433,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                         mnfct: item['mnfct'],
                         qty: item['qty'],
                         price: item['price'] as double? ?? 0.0,
-                        image: item['image1'],
+                        image: item['img1'],
                       );
                     },
                     separatorBuilder: (context, index) {
