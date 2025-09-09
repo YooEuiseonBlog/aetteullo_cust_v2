@@ -9,7 +9,7 @@ class ItemService {
     try {
       await DioCookieClient.http.post(
         '/cust/item/like',
-        data: {
+        data: <String, dynamic>{
           'items': items, // items를 객체로 감싸서 전송
         },
       );
