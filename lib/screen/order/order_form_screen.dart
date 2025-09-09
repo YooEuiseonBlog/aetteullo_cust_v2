@@ -431,7 +431,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                       return ItemCardV3(
                         itemNm: item['itemNm'],
                         mnfct: item['mnfct'],
-                        qty: item['bkQty'],
+                        qty: item['qty'],
                         price: item['price'] as double? ?? 0.0,
                         image: item['image1'],
                       );

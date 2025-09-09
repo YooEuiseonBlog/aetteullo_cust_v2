@@ -238,11 +238,11 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Future<void> _saveBsktItems({
+  Future<void> _updateBsktItems({
     required List<Map<String, dynamic>> items,
   }) async {
     try {
-      await _basketService.upsertBsktItems(items: items, context: context);
+      await _basketService.updateBsktItems(items: items);
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -259,7 +259,7 @@ class _BasketScreenState extends State<BasketScreen> {
   }
 
   void showOptionSheet({required Map<String, dynamic> item}) {
-    final double originalQty = item['bkQty'] ?? 0.0;
+    final double originalQty = item['qty'] ?? 0.0;
     double selectedQty = originalQty;
 
     showModalBottomSheet(
@@ -347,7 +347,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                   setState(() {
                                     item['qty'] = selectedQty;
                                   });
-                                  _saveBsktItems(items: [item]);
+                                  _updateBsktItems(items: [item]);
                                   Navigator.of(context).pop();
                                 }
                               : null,

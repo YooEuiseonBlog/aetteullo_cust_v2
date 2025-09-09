@@ -62,6 +62,21 @@ class BasketService {
     }
   }
 
+  /// 지정된 itemIds 리스트로 장바구니 아이템 일괄 삭제 요청
+  Future<void> updateBsktItems({
+    required List<Map<String, dynamic>> items,
+  }) async {
+    try {
+      await DioCookieClient.http.put(
+        '/bskt',
+        data: <String, dynamic>{'items': items},
+      );
+    } on DioException catch (e, stackTrace) {
+      debugPrint('deleteBkItems error: $e\n$stackTrace');
+      rethrow;
+    }
+  }
+
   Future<void> deleteBsktItems({
     required List<Map<String, dynamic>> items,
     required BuildContext context,

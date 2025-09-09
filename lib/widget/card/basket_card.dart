@@ -207,7 +207,7 @@ class BasketCard extends StatelessWidget {
                           foregroundColor: Colors.black,
                         ),
                         onPressed: onEditOptionsPressed,
-                        child: const Text('옵션/수량변경'),
+                        child: const Text('옵션/수량 변경'),
                       ),
                     ),
                     const SizedBox(width: 10),
