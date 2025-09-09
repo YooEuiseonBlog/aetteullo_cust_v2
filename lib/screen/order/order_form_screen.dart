@@ -5,7 +5,7 @@ import 'package:aetteullo_cust/provider/user_provider.dart';
 import 'package:aetteullo_cust/screen/addr/search_addr_screen.dart';
 import 'package:aetteullo_cust/screen/order/order_list_screen.dart';
 import 'package:aetteullo_cust/screen/order/order_success_screen.dart';
-import 'package:aetteullo_cust/service/order_service.dart';
+import 'package:aetteullo_cust/service/po_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/card/item_card_v3.dart';
 import 'package:aetteullo_cust/widget/datepicker/mobile_date_picker.dart';
@@ -44,7 +44,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   bool _isInit = true;
 
   // service
-  final OrderService _orderService = OrderService();
+  final PoService _poService = PoService();
 
   // address state
   String _zipCd = '';
@@ -143,13 +143,13 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       setState(() {
         _isLoading = true;
       });
-      await _orderService.submitOrder(
+      await _poService.submitOrder(
         items: _items,
         zipCd: _zipCd,
         addr: _mainAddr,
         addrDtl: _subAddr,
-        memo: _selectedMemo!,
-        deliRqstDate: deliRqstDate ?? DateTime.now(),
+        rqstMemo: _selectedMemo!,
+        rqstDate: deliRqstDate ?? DateTime.now(),
         context: context,
       );
 
@@ -542,7 +542,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border.all(color: Colors.grey.withOpacity(0.5)),
+                      border: Border.all(
+                        color: Colors.grey.withValues(alpha: 0.5),
+                      ),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: MobileDatePicker(
