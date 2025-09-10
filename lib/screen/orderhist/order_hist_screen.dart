@@ -9,7 +9,7 @@ import 'package:aetteullo_cust/provider/user_provider.dart';
 import 'package:aetteullo_cust/screen/orderhist/order_hist_dtl_screen.dart';
 import 'package:aetteullo_cust/service/common_service.dart';
 import 'package:aetteullo_cust/service/dio_service.dart';
-import 'package:aetteullo_cust/service/order_service.dart';
+import 'package:aetteullo_cust/service/po_service.dart';
 import 'package:aetteullo_cust/service/sse_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/card/order_card.dart';
@@ -31,35 +31,55 @@ class _OrderHistScreenState extends State<OrderHistScreen>
     with SingleTickerProviderStateMixin, RouteAware {
   late final TabController _tabController;
   bool _isLoading = false;
+  bool _isRetrying = false; // 재시도 플래그 추가
 
-  // 날짜 선택용
-  final List<DateTime?> _filterDates = [null, null];
+  DateTime? _poDt;
 
   // 주문/취소 리스트
-  List<Map<String, dynamic>> _orderList = [];
-  List<Map<String, dynamic>> _cancelList = [];
+  List<Map<String, dynamic>> _poList = [];
+  List<Map<String, dynamic>> get _ordrList => _poList
+      .where((p) => !['90', '99'].contains(p['stat'] as String?))
+      .where(
+        (p) =>
+            _poDt == null ||
+            (_poDt != null &&
+                p['poDt'] == DateFormat('yyyyMMdd').format(_poDt!)),
+      )
+      .toList();
+  List<Map<String, dynamic>> get _cnclList => _poList
+      .where((p) => ['90', '99'].contains(p['stat'] as String?))
+      .where(
+        (p) =>
+            _poDt == null ||
+            (_poDt != null &&
+                p['poDt'] == DateFormat('yyyyMMdd').format(_poDt!)),
+      )
+      .toList();
 
-  final OrderService _orderService = OrderService();
+  final PoService _poService = PoService();
   final CommonService _commonService = CommonService();
 
   SSEService? _sseService;
   StreamSubscription<MessageEvent>? _sseSub;
 
-  String _errorMessage = '';
+  final String _errorMessage = '';
   final String _topic = CUST_PO_STAT_TOPIC;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: widget.tabIdx ?? 0,
-    );
-    _initSse();
+    _tabController =
+        TabController(length: 2, vsync: this, initialIndex: widget.tabIdx ?? 0)
+          ..addListener(() {
+            if (_tabController.indexIsChanging) {
+              setState(() {
+                _poDt = null;
+              });
+            }
+          });
 
-    // 📌 초기화 시 둘 다 로딩
-    _loadBothTabs();
+    _initSse();
+    _fetchPoList();
   }
 
   @override
@@ -77,38 +97,103 @@ class _OrderHistScreenState extends State<OrderHistScreen>
 
   @override
   void dispose() {
-    _sseSub?.cancel();
-    _sseService?.dispose();
+    _isRetrying = false; // 재시도 플래그 리셋
+
+    // 비동기 정리를 동기적으로 처리
+    _sseSub?.cancel().catchError((e) {
+      debugPrint('Dispose SSE subscription error: $e');
+    });
+
+    try {
+      _sseService?.dispose();
+    } catch (e) {
+      debugPrint('Dispose SSE service error: $e');
+    }
+
     routeObserver.unsubscribe(this);
     _tabController.dispose();
     super.dispose();
   }
 
-  Future<void> _initSse() async {
-    final token = await DioCookieClient().getJwtToken();
-    if (token == null) return;
+  // tab event method
+
+  // po list load
+  Future<void> _fetchPoList() async {
+    if (_isLoading) return;
+
+    try {
+      setState(() => _isLoading = true);
+      _poList = await _poService.selectPoList();
+      setState(() {});
+    } on Exception catch (e) {
+      debugPrint('err: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('데이터를 가져오는 중에 에러가 발생하였습니다.')));
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  // SSE 정리를 위한 별도 메서드
+  Future<void> _cleanupSse() async {
+    try {
+      await _sseSub?.cancel();
+    } catch (e) {
+      debugPrint('SSE subscription cancel error: $e');
+    } finally {
+      _sseSub = null;
+    }
 
     try {
       _sseService?.dispose();
+    } catch (e) {
+      debugPrint('SSE service dispose error: $e');
+    } finally {
+      _sseService = null;
+    }
+  }
+
+  Future<void> _initSse() async {
+    if (_isRetrying || !mounted) return; // 재시도 중이면 중단
+
+    final token = await DioCookieClient().getJwtToken();
+    if (token == null || !mounted) return;
+
+    try {
+      // 기존 연결 정리
+      await _cleanupSse();
+
       _sseService = SSEService(token: token);
       final stream = await _sseService!.subscribe(_topic);
 
-      await _sseSub?.cancel();
+      if (!mounted) {
+        await _cleanupSse();
+        return;
+      }
+
       _sseSub = stream.listen(
         _handleEvent,
         onError: (err, [st]) {
           debugPrint('🔥 SSE error: $err');
-          _retryInit();
+          if (mounted && !_isRetrying) {
+            _retryInit();
+          }
         },
         onDone: () {
           debugPrint('🏁 SSE connection closed by server');
-          _retryInit();
+          if (mounted && !_isRetrying) {
+            _retryInit();
+          }
         },
         cancelOnError: false,
       );
     } catch (e, st) {
       debugPrint('❌ SSE subscribe failed: $e\n$st');
-      _retryInit();
+      if (mounted && !_isRetrying) {
+        _retryInit();
+      }
     }
   }
 
@@ -134,138 +219,74 @@ class _OrderHistScreenState extends State<OrderHistScreen>
 
     if (!mounted || poNo.isEmpty) return;
     setState(() {
-      final idx = _orderList.indexWhere((e) => e['poNo'] == poNo);
+      final idx = _poList.indexWhere((e) => e['poNo'] == poNo);
       if (idx != -1) {
-        _orderList[idx]['stat'] = stat;
-        _orderList[idx]['statNm'] = statNm;
-        _orderList[idx]['fixYn'] = fixYn;
+        _poList[idx]['stat'] = stat;
+        _poList[idx]['statNm'] = statNm;
+        _poList[idx]['fixYn'] = fixYn;
       }
     });
   }
 
+  // 수정된 _retryInit 메서드
   void _retryInit() {
-    _sseService?.dispose();
-    _sseSub?.cancel();
-    Future.delayed(const Duration(seconds: 5), () {
-      if (!mounted) return;
-      _initSse();
-    });
+    if (!mounted || _isRetrying) return;
+
+    _isRetrying = true;
+
+    _cleanupSse()
+        .then((_) {
+          if (!mounted) {
+            _isRetrying = false;
+            return;
+          }
+
+          Future.delayed(const Duration(seconds: 5), () {
+            _isRetrying = false;
+            if (mounted) {
+              _initSse();
+            }
+          });
+        })
+        .catchError((e) {
+          debugPrint('Cleanup error in retry: $e');
+          _isRetrying = false;
+        });
   }
 
-  /// 📌 초기 로딩: 둘 다 동시에 로드 (mounted 체크 추가)
-  Future<void> _loadBothTabs() async {
-    if (_isLoading || !mounted) return;
-    setState(() => _isLoading = true);
-
-    try {
-      // 📌 병렬로 둘 다 로드
-      final results = await Future.wait([
-        _orderService.selectPoList(poDate: _filterDates[0]),
-        _orderService.getCancelPoList(clDate: _filterDates[1]),
-      ]);
-
-      // ⚠️ await 후 반드시 mounted 체크
-      if (!mounted) return;
-
-      setState(() {
-        _orderList = results[0];
-        _cancelList = results[1];
-        _errorMessage = '';
-      });
-
-      debugPrint(
-        '📊 로딩 완료: 주문 ${_orderList.length}건, 취소 ${_cancelList.length}건',
-      );
-    } catch (e) {
-      debugPrint('❌ 로딩 실패: $e');
-
-      // ⚠️ catch에서도 mounted 체크
-      if (!mounted) return;
-
-      setState(() {
-        _orderList = [];
-        _cancelList = [];
-        _errorMessage = '데이터를 불러오는 데 실패했습니다.';
-      });
-    } finally {
-      // ⚠️ finally에서도 mounted 체크
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  /// 📌 개별 탭 로딩 (필터 변경 시)
-  Future<void> _loadForTab(int idx) async {
-    if (_isLoading) return;
-    setState(() => _isLoading = true);
-
-    final selected = _filterDates[idx];
-    try {
-      if (idx == 0) {
-        _orderList = await _orderService.selectPoList(poDate: selected);
-        debugPrint('📊 주문 데이터 로드 완료: ${_orderList.length}건');
-      } else {
-        _cancelList = await _orderService.getCancelPoList(clDate: selected);
-        debugPrint('📊 취소 데이터 로드 완료: ${_cancelList.length}건');
-      }
-      setState(() => _errorMessage = '');
-    } catch (e) {
-      debugPrint('❌ 탭 $idx 로드 오류: $e');
-      setState(() {
-        if (idx == 0) {
-          _orderList = [];
-        } else {
-          _cancelList = [];
-        }
-        _errorMessage = '데이터를 불러오는 데 실패했습니다.';
-      });
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  }
-
-  String _formattedChip(int idx) {
-    final d = _filterDates[idx];
-    return d != null ? DateFormat('yyyy-MM-dd').format(d) : '';
-  }
-
-  Future<void> _pickDate(int idx) async {
+  Future<void> _pickDate() async {
     final today = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _filterDates[idx] ?? today,
+      initialDate: _poDt ?? today,
       firstDate: today.subtract(const Duration(days: 365)),
       lastDate: today,
     );
     if (picked != null) {
-      setState(() => _filterDates[idx] = picked);
-      await _loadForTab(idx);
+      setState(() => _poDt = picked);
     }
   }
 
-  void _clearDate(int idx) {
-    setState(() => _filterDates[idx] = null);
-    _loadForTab(idx);
+  void _clearDate() {
+    setState(() => _poDt = null);
   }
 
   Widget _buildFilterBar() {
-    final currentTabIndex = _tabController.index;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
-          if (_filterDates[currentTabIndex] != null) ...[
+          if (_poDt != null) ...[
             Chip(
               backgroundColor: Colors.white,
-              label: Text(_formattedChip(currentTabIndex)),
-              onDeleted: () => _clearDate(currentTabIndex),
+              label: Text(DateFormat('yyyy-MM-dd').format(_poDt!)),
+              onDeleted: () => _clearDate(),
             ),
           ],
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.calendar_today, size: 20),
-            onPressed: () => _pickDate(currentTabIndex),
+            onPressed: () => _pickDate(),
           ),
         ],
       ),
@@ -311,19 +332,19 @@ class _OrderHistScreenState extends State<OrderHistScreen>
             separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final order = list[index];
-              final poDate = order['poDate'] as String? ?? '';
+              final poDt = order['poDt'] as String? ?? '';
 
-              final items = (order['item'] as List<dynamic>)
+              final items = (order['items'] as List<dynamic>)
                   .cast<Map<String, dynamic>>();
 
               final first = items.isNotEmpty ? items.first : null;
               final title =
                   (first?['itemNm'] ?? '') +
                   (items.length > 1 ? ' 외 ${items.length - 1}건' : '');
-              final img = first?['image1'] ?? '';
+              final img = first?['img1'] ?? '';
               final amt = items.fold<double>(
                 0,
-                (s, e) => s + (e['amnt'] as double? ?? 0),
+                (s, e) => s + (e['amt'] as double? ?? 0),
               );
               final stat = order['stat'] as String? ?? '';
               final statNm = order['statNm'] as String? ?? '';
@@ -340,7 +361,7 @@ class _OrderHistScreenState extends State<OrderHistScreen>
                 stat: statNm,
                 color: getPoStatusColor(stat),
                 cnt: items.length.toDouble(),
-                date: poDate,
+                date: formatYyyyMMdd(poDt, '-'),
                 onClickDtlBtn: () async {
                   final currentTabIndex =
                       _tabController.index; // 📌 현재 탭 인덱스 저장
@@ -355,12 +376,12 @@ class _OrderHistScreenState extends State<OrderHistScreen>
                   // 📌 주문 탭(index 0)에서만 둘 다 로딩
                   if (currentTabIndex == 0) {
                     debugPrint('📊 주문 탭에서 상세 돌아옴 - 둘 다 다시 로드');
-                    _loadBothTabs();
+                    _fetchPoList();
                   }
 
                   // 📌 상태 변경이 있었다면 해당 탭으로 이동
                   if (stat != null) {
-                    final targetIdx = stat == '1' ? 1 : 0;
+                    final targetIdx = stat == '90' ? 1 : 0;
                     _tabController.animateTo(targetIdx);
                   }
                 },
@@ -401,8 +422,8 @@ class _OrderHistScreenState extends State<OrderHistScreen>
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildTabContent(list: _orderList),
-                _buildTabContent(list: _cancelList),
+                _buildTabContent(list: _ordrList),
+                _buildTabContent(list: _cnclList),
               ],
             ),
           ),

@@ -2,37 +2,34 @@ import 'package:flutter/material.dart';
 
 Color getPoStatusColor(String stat) {
   switch (stat) {
-    // 접수 대기
-    case '0':
-      return Colors.grey;
-
-    // 접수 확정
-    case '1':
+    // 10: 주문접수 (파란색)
+    case '10':
       return Colors.blue;
 
-    // 출고 요청, 배송 준비, 배송중 → 진행 중
-    case '2': // 출고 요청
-    case '3': // 배송 준비
-    case '4': // 배송중
+    // 거래중 (빈 코드 '', 10 < x < 90 범위) - 진행 중 (오렌지)
+    case '20':
+    case '30':
+    case '40':
+    case '50':
+    case '60':
+    case '70':
       return Colors.orange;
 
-    // 배송 완료, 거래 완료 → 완료
-    case '5': // 배송 완료
-    case '7': // 거래 완료
+    // 80: 거래완료 (녹색)
+    case '80':
       return Colors.green;
 
-    // 부분 입고
-    case '6':
-      return Colors.lightGreen;
-
-    // 발주 취소, 발주 거절 → 에러/취소
-    case '8': // 발주 취소
-    case '9': // 발주 거절
+    // 90: 주문취소 (빨간색)
+    case '90':
       return Colors.red;
 
-    // 그 외
+    // 99: 주문거절 (어두운 빨간색)
+    case '99':
+      return Colors.red.shade700;
+
+    // 그 외 (기본값)
     default:
-      return Colors.black;
+      return Colors.grey;
   }
 }
 

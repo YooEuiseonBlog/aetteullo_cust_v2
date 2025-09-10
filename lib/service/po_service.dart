@@ -41,4 +41,32 @@ class PoService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectPoList({
+    String? poDt,
+    List<String>? statList,
+  }) async {
+    Map<String, dynamic> queryParams = {};
+
+    // poDt 파라미터 추가
+    if (poDt != null && poDt.isNotEmpty) {
+      queryParams['poDt'] = poDt;
+    }
+
+    // statList 파라미터 추가 (여러 개 값)
+    if (statList != null && statList.isNotEmpty) {
+      queryParams['statList'] = statList;
+    }
+
+    try {
+      final resp = await DioCookieClient.http.get<List<dynamic>>(
+        "/cust/po",
+        queryParameters: queryParams,
+      );
+      return (resp.data ?? []).cast<Map<String, dynamic>>();
+    } on DioException catch (e) {
+      debugPrint('err: $e');
+      rethrow;
+    }
+  }
 }
