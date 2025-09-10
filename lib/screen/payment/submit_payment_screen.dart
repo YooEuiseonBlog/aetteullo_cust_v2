@@ -155,11 +155,11 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
         final uri = Uri.parse('$_baseUrl$path').replace(
           queryParameters: {
             'amt': amt.toString(),
-            'prdNm': '${user.custNm}_대금',
+            'prdNm': '${user.idstNm}_대금',
             'byrNm': user.usrNm,
             'byrMblNo': user.phone,
             'byrEmail': user.email,
-            'industCd': user.custCd,
+            'industCd': user.idstCd,
             'ptnrCd': _partnerCd,
           },
         );
@@ -181,7 +181,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
         await _paymentService.payPrePymAmt(
           ptnrCd: _partnerCd,
           amt: _totRmnAmnt.toInt(),
-          prdNm: '${user.custNm}_대금',
+          prdNm: '${user.idstNm}_대금',
           byrNm: user.usrNm,
           byrMblNo: user.phone,
           byrEmail: user.email,

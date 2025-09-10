@@ -35,7 +35,7 @@ class IndustryInfoScreen extends StatelessWidget {
                 children: [
                   InfoField(
                     label: "사업자명",
-                    value: user.custNm,
+                    value: user.idstNm,
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),
@@ -49,7 +49,7 @@ class IndustryInfoScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   InfoField(
                     label: "주소",
-                    value: '${user.custAddr}\n${user.custAddrDtl}',
+                    value: '${user.addr}\n${user.addrDtl}',
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),
@@ -63,14 +63,14 @@ class IndustryInfoScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   InfoField(
                     label: "업종",
-                    value: user.bizKind,
+                    value: user.idstBizKind,
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),
                   const SizedBox(height: 8),
                   InfoField(
                     label: "업태",
-                    value: user.bizType,
+                    value: user.idstBizTyp,
                     fontWeight: FontWeight.bold,
                     removeUnderline: true,
                   ),
