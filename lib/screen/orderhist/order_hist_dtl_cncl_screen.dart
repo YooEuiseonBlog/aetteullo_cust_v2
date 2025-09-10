@@ -1,7 +1,7 @@
 import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/screen/orderhist/order_cncl_success_screen.dart';
 import 'package:aetteullo_cust/screen/orderhist/order_hist_screen.dart';
-import 'package:aetteullo_cust/service/order_service.dart';
+import 'package:aetteullo_cust/service/po_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/button/gradient_button.dart';
 import 'package:aetteullo_cust/widget/etc/custom_container.dart';
@@ -11,8 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class OrderHistDtlCnclScreen extends StatefulWidget {
-  final Map<String, dynamic> orderInfo;
-  const OrderHistDtlCnclScreen({super.key, required this.orderInfo});
+  final Map<String, dynamic> po;
+  const OrderHistDtlCnclScreen({super.key, required this.po});
 
   @override
   State<OrderHistDtlCnclScreen> createState() => _OrderHistDtlCnclScreenState();
@@ -23,18 +23,12 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
 
   final List<String> reasons = ['고객 변심', '상품 불량', '배송 지연', '기타', '직접 입력'];
 
-  final _formatter = NumberFormat.currency(
-    locale: 'ko_KR',
-    symbol: '',
-    decimalDigits: 0,
-  );
-
   String? _selectedCancelReason;
   final TextEditingController _cancelDateController = TextEditingController();
   final TextEditingController _cancelDetailController = TextEditingController();
   bool isExpanded = true;
 
-  final OrderService _orderService = OrderService();
+  final PoService _poService = PoService();
 
   @override
   void initState() {
@@ -93,19 +87,16 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
         : _selectedCancelReason!;
 
     try {
-      await _orderService.submitCancel(
-        poNo: widget.orderInfo['poNo'],
-        memo: memo,
-      );
-
-      final cancelInfo = {
-        ...widget.orderInfo,
-        'stat': '8',
-        'statNm': '발주 취소',
+      final cnclPo = {
+        ...widget.po,
+        'stat': '90',
+        'statNm': '주문취소',
         'clMemo': memo,
         'clDate': toYyyyMMdd(DateTime.now()),
         'fixYn': 'Y',
       };
+
+      await _poService.cancelOrder(po: cnclPo);
 
       if (mounted) {
         // 홈 화면까지 팝 후 성공 화면으로
@@ -116,7 +107,7 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
 
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => OrderCnclSuccessScreen(cancelInfo: cancelInfo),
+            builder: (_) => OrderCnclSuccessScreen(cnclPo: cnclPo),
           ),
         );
       }
@@ -136,7 +127,7 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final items = (widget.orderInfo['item'] as List<dynamic>)
+    final items = (widget.po['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>();
 
     return Scaffold(
@@ -198,7 +189,7 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
   }
 
   Widget _buildItemCard({required Map<String, dynamic> item}) {
-    final formattedAmnt = _formatter.format(item['amnt'] as double? ?? 0.0);
+    final formattedAmnt = formatCurrency(item['amt'] as double? ?? 0.0);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -217,7 +208,7 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
                 width: 100,
                 height: 100,
                 fit: BoxFit.fill,
-                imageUrl: item['image1'] ?? '',
+                imageUrl: item['img1'] ?? '',
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -321,7 +312,7 @@ class _OrderHistDtlCnclScreenState extends State<OrderHistDtlCnclScreen> {
   }
 
   Container _buildSummarySection({required List<Map<String, dynamic>> items}) {
-    final amnt = items.fold(0.0, (acc, curr) => curr['amnt'] + acc);
+    final amnt = items.fold(0.0, (acc, curr) => curr['amt'] + acc);
     final cnt = items.length;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),

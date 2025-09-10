@@ -34,10 +34,22 @@ class PoService {
         await CommonService().fetchBasketCnt(context);
       }
     } on DioException catch (e) {
-      debugPrint('submitPurchase Dio error: ${e.message}');
+      debugPrint('submitOrder Dio error: ${e.message}');
       rethrow;
     } catch (e) {
-      debugPrint('submitPurchase unexpected error: $e');
+      debugPrint('submitOrder unexpected error: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> cancelOrder({required Map<String, dynamic> po}) async {
+    try {
+      await DioCookieClient.http.delete(
+        '/cust/po',
+        data: <String, dynamic>{'po': po},
+      );
+    } on DioException catch (e) {
+      debugPrint('cancelOrder Dio error: ${e.message}');
       rethrow;
     }
   }

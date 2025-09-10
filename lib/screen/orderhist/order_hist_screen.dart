@@ -369,7 +369,7 @@ class _OrderHistScreenState extends State<OrderHistScreen>
                   final stat = await Navigator.push<String>(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => OrderHistDtlScreen(orderInfo: order),
+                      builder: (_) => OrderHistDtlScreen(po: order),
                     ),
                   );
 

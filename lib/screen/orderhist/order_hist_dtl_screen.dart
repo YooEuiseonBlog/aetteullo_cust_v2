@@ -1,15 +1,15 @@
 import 'package:aetteullo_cust/function/color_utils.dart';
+import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/screen/orderhist/order_hist_dtl_cncl_screen.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/button/gradient_button.dart';
 import 'package:aetteullo_cust/widget/image/custom_cached_network_image.dart';
 import 'package:aetteullo_cust/widget/navigationbar/mobile_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class OrderHistDtlScreen extends StatefulWidget {
-  final Map<String, dynamic> orderInfo;
-  const OrderHistDtlScreen({super.key, required this.orderInfo});
+  final Map<String, dynamic> po;
+  const OrderHistDtlScreen({super.key, required this.po});
 
   @override
   State<OrderHistDtlScreen> createState() => _OrderHistDtlScreenState();
@@ -19,37 +19,10 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
   /// 각 섹션이 열리고 닫히는 상태를 관리하는 변수
   final bool _initExpanded = true; // 배송정보 섹션 접힘/펼침 상태
   final bool _isItemInfoExpanded = true; // 품목정보 섹션 접힘/펼침 상태
-  final _formatter = NumberFormat.currency(
-    locale: 'ko_KR',
-    symbol: '',
-    decimalDigits: 0,
-  );
-
-  String formatYmd(String? ymd, String sep) {
-    if (ymd != null) {
-      if (ymd.length != 8) {
-        // 길이가 8이 아니면 그대로 반환하거나 예외 던지기
-        return ymd;
-      }
-      final y = ymd.substring(0, 4);
-      final m = ymd.substring(4, 6);
-      final d = ymd.substring(6, 8);
-      return [y, m, d].join(sep);
-    }
-
-    return '-';
-  }
-
-  String formatTime(String? time) {
-    if (time == null || time.isEmpty || time == '-') return '-';
-    final parts = time.split(':');
-    if (parts.length != 2) return time;
-    return '${parts[0]}시 ${parts[1]}분';
-  }
 
   @override
   Widget build(BuildContext context) {
-    final items = (widget.orderInfo['item'] as List<dynamic>)
+    final items = (widget.po['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>();
 
     return Scaffold(
@@ -79,58 +52,52 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
                 title: '주문정보',
                 isExpanded: _initExpanded,
                 children: [
-                  _buildInfoRow(label: '주문번호', value: widget.orderInfo['poNo']),
-                  _buildInfoRow(
-                    label: '메모',
-                    value: widget.orderInfo['deliMemo'],
-                  ),
-                  _buildInfoRow(
-                    label: '배송 요청일',
-                    value: formatYmd(widget.orderInfo['deliRqstDate'], '.'),
-                  ),
+                  _buildInfoRow(label: '주문번호', value: widget.po['poNo']),
+                  _buildInfoRow(label: '메모', value: widget.po['deliMemo']),
+
                   _buildInfoRow(
                     label: '주소',
                     value:
-                        '${(widget.orderInfo['zipCd'] as String? ?? '').isNotEmpty ? '[${widget.orderInfo['zipCd']}]' : ''} ${widget.orderInfo['addr']}',
+                        '${(widget.po['zipCd'] as String? ?? '').isNotEmpty ? '[${widget.po['zipCd']}]' : ''} ${widget.po['addr']}',
                   ),
                   _buildInfoRow(
                     label: '상세주소',
-                    value: widget.orderInfo['addrDtl'] as String? ?? '',
+                    value: widget.po['addrDtl'] as String? ?? '-',
                   ),
                   _buildInfoRow(
-                    label: '연락처',
-                    value: widget.orderInfo['recUserPhone'],
+                    label: '배송 요청일',
+                    value: formatYyyyMMdd(widget.po['deliRqstDt'], '.'),
                   ),
                   _buildInfoRow(
                     label: '주문일',
-                    value: widget.orderInfo['poDate'],
+                    value: formatYyyyMMdd(widget.po['poDt'], '.'),
                   ),
                   _buildInfoRow(
                     label: '상태',
                     value: Text(
-                      widget.orderInfo['statNm'],
+                      widget.po['statNm'],
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: getPoStatusColor(widget.orderInfo['stat']),
+                        color: getPoStatusColor(widget.po['stat']),
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              if (widget.orderInfo['stat'] == '8')
+              if (widget.po['stat'] == '8')
                 _buildExtentSection(
                   title: '취소정보',
                   isExpanded: _initExpanded,
                   children: [
                     _buildInfoRow(
                       label: '취소일',
-                      value: formatYmd(widget.orderInfo['clDate'], '.'),
+                      value: formatYyyyMMdd(widget.po['clDate'], '.'),
                     ),
                     _buildInfoRow(
                       label: '취소사항',
                       value: Text(
-                        widget.orderInfo['clMemo'] ?? '-',
+                        widget.po['clMemo'] ?? '-',
                         style: const TextStyle(fontWeight: FontWeight.normal),
                       ),
                     ),
@@ -182,7 +149,7 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    if (widget.orderInfo['fixYn'] == 'N')
+                    if (int.parse(widget.po['stat'] as String) <= 10)
                       Expanded(
                         child: GradientButton(
                           mode: ButtonMode.alert,
@@ -190,9 +157,8 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => OrderHistDtlCnclScreen(
-                                  orderInfo: widget.orderInfo,
-                                ),
+                                builder: (_) =>
+                                    OrderHistDtlCnclScreen(po: widget.po),
                               ),
                             );
                           },
@@ -210,7 +176,8 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
   }
 
   Widget _buildItemCard({required Map<String, dynamic> item}) {
-    final formattedAmnt = _formatter.format(item['amnt'] ?? 0);
+    final formattedAmnt = formatCurrency(item['amt'] ?? 0);
+    const double imageHeight = 100;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -218,59 +185,78 @@ class _OrderHistDtlScreenState extends State<OrderHistDtlScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            item['itemNm'],
+            item['itemNm'] ?? '',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomCachedNetworkImage(
-                width: 100,
-                height: 100,
-                fit: BoxFit.fill,
-                imageUrl: item['image1'],
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('가격'),
-                          Text(
-                            '$formattedAmnt원',
-                            style: const TextStyle(
-                              color: Colors.green,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomCachedNetworkImage(
+                  width: 100,
+                  height: imageHeight,
+                  fit: BoxFit.fill,
+                  imageUrl: item['img1'] ?? '',
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      maxHeight: imageHeight, // 이미지 높이와 동일하게 제한
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment:
+                          MainAxisAlignment.spaceBetween, // 공간 균등 분배
+                      mainAxisSize: MainAxisSize.max, // 최대 높이 사용
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('가격'),
+                            Text(
+                              '$formattedAmnt원',
+                              style: const TextStyle(
+                                color: Colors.green,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(("수량")),
-                          Text('${(item['qty'] as double? ?? 0.0).toInt()}개'),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [const Text(("단위")), Text(item['unitNm'])],
-                      ),
-                      const SizedBox(height: 5),
-                    ],
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("수량"),
+                            Text('${(item['qty'] as double? ?? 0.0).toInt()}개'),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("제조사"),
+                            Text(
+                              (item['mnfct'] as String? ?? '').isNotEmpty
+                                  ? item['mnfct']
+                                  : '-',
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("단위"),
+                            Text(item['unitNm'] ?? ''),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

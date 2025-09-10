@@ -48,11 +48,29 @@ String toYyyyMMdd([DateTime? date]) {
 }
 
 /// "yyyyMMdd" 문자열을 구분자(sep)로 "yyyy{sep}MM{sep}dd"로 포맷
-String formatYyyyMMdd(String ymd, String sep) {
-  if (ymd.length != 8) return ymd;
-  final y = ymd.substring(0, 4);
-  final m = ymd.substring(4, 6);
-  final d = ymd.substring(6, 8);
+String formatYyyyMMdd(String? ymd, String sep) {
+  // null 체크
+  if (ymd == null || ymd.isEmpty) return '';
+
+  // 정규식으로 숫자만 추출
+  final digitsOnly = ymd.replaceAll(RegExp(r'[^0-9]'), '');
+
+  // 숫자가 없으면 원본 반환
+  if (digitsOnly.isEmpty) return ymd;
+
+  // 8자리보다 길면 8자리까지만 자르기
+  final processedYmd = digitsOnly.length > 8
+      ? digitsOnly.substring(0, 8)
+      : digitsOnly;
+
+  // 8자리가 아니면 원본 반환
+  if (processedYmd.length != 8) return ymd;
+
+  // YYYY-MM-DD 형태로 포맷
+  final y = processedYmd.substring(0, 4);
+  final m = processedYmd.substring(4, 6);
+  final d = processedYmd.substring(6, 8);
+
   return [y, m, d].join(sep);
 }
 

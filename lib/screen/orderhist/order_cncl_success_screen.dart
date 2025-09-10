@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 
 /// 주문 취소 성공 페이지
 class OrderCnclSuccessScreen extends StatelessWidget {
-  final Map<String, dynamic> cancelInfo;
-  const OrderCnclSuccessScreen({super.key, required this.cancelInfo});
+  final Map<String, dynamic> cnclPo;
+  const OrderCnclSuccessScreen({super.key, required this.cnclPo});
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +52,7 @@ class OrderCnclSuccessScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (_) =>
-                            OrderHistDtlScreen(orderInfo: cancelInfo),
+                        builder: (_) => OrderHistDtlScreen(po: cnclPo),
                       ),
                     );
                   },
