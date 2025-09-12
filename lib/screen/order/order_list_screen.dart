@@ -239,10 +239,10 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
 
   Future<void> _getItemSetList({String? itemNm, String? setNm}) async {
     try {
-      _itemSetList = await _itemService.getItemSetList(
-        itemNm: itemNm,
-        setNm: setNm,
-      );
+      // _itemSetList = await _itemService.getItemSetList(
+      //   itemNm: itemNm,
+      //   setNm: setNm,
+      // );
     } catch (e) {
       _itemSetList = [];
       debugPrint('_getItemSetList error : $e');

@@ -16,7 +16,7 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
   final BasketService _basketService = BasketService();
   final ItemService _itemService = ItemService();
 
-  List<Map<String, dynamic>> _orderItems = [];
+  final List<Map<String, dynamic>> _orderItems = [];
   bool _isLoading = false;
   bool _isSubmitting = false;
 
@@ -34,8 +34,8 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
   Future<void> _loadLatestOrderItems() async {
     setState(() => _isLoading = true);
     try {
-      final items = await _itemService.getLatestPoItemList();
-      _orderItems = items.map((item) => {...item, 'qty': 0.0}).toList();
+      // final items = await _itemService.getLatestPoItemList();
+      // _orderItems = items.map((item) => {...item, 'qty': 0.0}).toList();
     } catch (e) {
       debugPrint('Error loading LatestOrderItems: $e');
       if (mounted) {

@@ -21,25 +21,25 @@ class _ItemSetListScreenState extends State<ItemSetListScreen> {
 
   bool _isLoading = false;
 
-  List<Map<String, dynamic>> _itemSetList = [];
+  final List<Map<String, dynamic>> _itemSetList = [];
 
   List<Map<String, dynamic>> get _selectedItemSetList =>
       _itemSetList.where((its) => (its['selected'] as bool)).toList();
 
   Future<void> _getItemSetList() async {
-    try {
-      final responseList = await _itemService.getItemSetList(
-        setNm: _setItemNmController.text.trim(),
-      );
-      _itemSetList = responseList
-          .map((itemset) => {...itemset, 'selected': false})
-          .toList();
-    } catch (e) {
-      _itemSetList = [];
-      debugPrint('_getItemSetList error: $e');
-    } finally {
-      setState(() {});
-    }
+    // try {
+    //   final responseList = await _itemService.getItemSetList(
+    //     setNm: _setItemNmController.text.trim(),
+    //   );
+    //   _itemSetList = responseList
+    //       .map((itemset) => {...itemset, 'selected': false})
+    //       .toList();
+    // } catch (e) {
+    //   _itemSetList = [];
+    //   debugPrint('_getItemSetList error: $e');
+    // } finally {
+    //   setState(() {});
+    // }
   }
 
   Widget _bottomSheet() {
@@ -112,9 +112,9 @@ class _ItemSetListScreenState extends State<ItemSetListScreen> {
     });
 
     try {
-      await _itemService.deleteItemSets(
-        setIds: _selectedItemSetList.map((its) => its['setId'] as int).toList(),
-      );
+      // await _itemService.deleteItemSets(
+      //   setIds: _selectedItemSetList.map((its) => its['setId'] as int).toList(),
+      // );
 
       setState(() {
         _itemSetList.removeWhere((its) => its['selected'] as bool);

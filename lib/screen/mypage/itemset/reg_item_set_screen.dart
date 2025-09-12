@@ -83,10 +83,10 @@ class _RegItemSetScreenState extends State<RegItemSetScreen> {
     }
 
     try {
-      await _itemService.saveItemSet(
-        items: selectedItems,
-        setNm: _setNmController.text.trim(),
-      );
+      // await _itemService.saveItemSet(
+      //   items: selectedItems,
+      //   setNm: _setNmController.text.trim(),
+      // );
       if (mounted) {
         ScaffoldMessenger.of(
           context,

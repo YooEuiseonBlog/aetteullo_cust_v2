@@ -14,7 +14,7 @@ class RefundScreen extends StatefulWidget {
 
 class _RefundScreenState extends State<RefundScreen> {
   bool _isLoading = false;
-  List<Map<String, dynamic>> _bankList = [];
+  final List<Map<String, dynamic>> _bankList = [];
   String? _selectedBankKey;
 
   final TextEditingController _accountNoController = TextEditingController();
@@ -44,14 +44,14 @@ class _RefundScreenState extends State<RefundScreen> {
 
   Future<void> _loadBankList() async {
     try {
-      final list = await _commonService.getBankInfo();
-      setState(() {
-        _bankList = [
-          {'name': '선택', 'key': null},
-          ...list,
-        ];
-        _selectedBankKey = null;
-      });
+      // final list = await _commonService.getBankInfo();
+      // setState(() {
+      //   _bankList = [
+      //     {'name': '선택', 'key': null},
+      //     ...list,
+      //   ];
+      //   _selectedBankKey = null;
+      // });
     } catch (e) {
       debugPrint('[Refund] _loadBankList error: $e');
       _showSnackBar('은행 목록을 불러오는 중 오류가 발생했습니다.');

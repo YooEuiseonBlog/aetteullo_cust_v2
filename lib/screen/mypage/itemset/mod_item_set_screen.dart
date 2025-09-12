@@ -141,11 +141,11 @@ class _ModItemSetScreenState extends State<ModItemSetScreen> {
 
     // 4) 실제 저장 로직
     try {
-      await _itemService.updateItemSet(
-        items: selectedItems,
-        setNm: currentName,
-        setId: widget.itemSet['setId'] as int,
-      );
+      // await _itemService.updateItemSet(
+      //   items: selectedItems,
+      //   setNm: currentName,
+      //   setId: widget.itemSet['setId'] as int,
+      // );
       if (mounted) {
         ScaffoldMessenger.of(
           context,

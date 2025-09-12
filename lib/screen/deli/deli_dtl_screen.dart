@@ -205,7 +205,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('배송업체명'),
-                    Text(widget.deliMap['deliComNm'] as String? ?? '-'),
+                    Text(widget.deliMap['idstNm'] as String? ?? '-'),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -213,17 +213,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('배송 담당자'),
-                    Text(widget.deliMap['mngrNm'] as String? ?? '-'),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('연락처'),
-                    Text(
-                      formatPhone(widget.deliMap['mngrPhone'] as String? ?? ''),
-                    ),
+                    Text(widget.deliMap['usrNm'] as String? ?? '-'),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -232,31 +222,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                   children: [
                     const Text('배송일'),
                     Text(
-                      formatYyyyMMdd(widget.deliMap['deliDate'] ?? '-', '-'),
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('도착 예정일'),
-                    Text(
-                      formatYyyyMMdd(widget.deliMap['endPlanDate'], '-'),
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('도착 예정시간'),
-                    Text(
-                      formatTime4(
-                        widget.deliMap['endPlanTime'] as String? ?? '',
-                      ),
+                      formatYyyyMMdd(widget.deliMap['deliDt'] ?? '-', '-'),
                       style: const TextStyle(color: Colors.black),
                     ),
                   ],
@@ -337,17 +303,9 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                '${item['itemNm']} ',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              Text('(${item['poNo'] as String? ?? ''})'),
-            ],
+          Text(
+            '${item['itemNm']} ',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 10),
           Row(
@@ -357,7 +315,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                 width: 100,
                 height: 100,
                 fit: BoxFit.fill,
-                imageUrl: item['image1'],
+                imageUrl: item['img1'],
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -369,52 +327,42 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(("주문일")),
-                          Text(formatYyyyMMdd(item['poDate'], '.')),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(("주문 수량")),
-                          Text('${(item['poQty'] as double).toInt()}개'),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
                           const Text('배송 수량'),
                           Text(
-                            '${(item['deliQty'] as double).toInt()}개',
+                            '${(item['qty'] as double).toInt()}개',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
-                      if (widget.deliMap['stat'] == '3' &&
-                          item['fixYn'] == 'Y') ...[
-                        const SizedBox(height: 5),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('확정/반품'),
-                            Text(
-                              '${(item['fixQty'] as double).toInt()}/${(item['rtnQty'] as double).toInt()}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('단위'),
+                          Text(
+                            '${item['unitNm']}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('제조사'),
+                          Text(
+                            '${item['mnfct'] != null && (item['mnfct'] as String?)!.isNotEmpty ? item['mnfct'] : '-'}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
             ],
           ),
-          if (widget.deliMap['stat'] == '3' && item['fixYn'] == 'N') ...[
+          if (widget.deliMap['stat'] != null &&
+              int.parse(widget.deliMap['stat']) >= 3 &&
+              item['fixYn'] == 'N') ...[
             const SizedBox(height: 8),
             Row(
               children: [

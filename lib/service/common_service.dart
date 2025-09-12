@@ -144,90 +144,36 @@ class CommonService {
     }
   }
 
-  /// GET /mobile/comm/bank
-  /// 은행 코드 및 명칭 리스트 조회
-  Future<List<Map<String, dynamic>>> getBankInfo() async {
+  Future<List<Map<String, dynamic>>> _fetchCmnCd(String grpCmnCd) async {
     try {
-      final response = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/comm/bank',
+      final resp = await DioCookieClient.http.get<List<dynamic>>(
+        '/sys/cmnCd',
+        queryParameters: <String, dynamic>{'grpCmnCd': grpCmnCd},
       );
-      return response.data!
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+      return (resp.data ?? []).cast();
     } on DioException catch (e) {
-      debugPrint('getBankInfo Dio error: ${e.message}');
-      rethrow;
-    } catch (e) {
-      debugPrint('getBankInfo unexpected error: $e');
+      debugPrint('err: $e');
       rethrow;
     }
   }
 
-  /// GET /mobile/comm/depositType
-  /// 예치금 구분 리스트 조회
-  Future<List<Map<String, dynamic>>> getDepositType() async {
-    try {
-      final response = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/comm/depositType',
-      );
-      return response.data!
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    } on DioException catch (e) {
-      debugPrint('getDepositType Dio error: ${e.message}');
-      rethrow;
-    } catch (e) {
-      debugPrint('getDepositType unexpected error: $e');
-      rethrow;
-    }
-  }
+  ///   "grpCmnCd": string,
+  ///   "cmnCd": string,
+  ///   "cmnCdNm": string
+  Future<void> fetchCmnCds({
+    required List<String> grpCmnCds,
+    required BuildContext context,
+  }) async {
+    final futures = grpCmnCds.map((grpCmnCd) => _fetchCmnCd(grpCmnCd));
+    final results = await Future.wait(futures);
 
-  /// GET /mobile/comm/payType
-  /// 예치금 구분 리스트 조회
-  Future<List<Map<String, dynamic>>> getPayType() async {
-    try {
-      final response = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/comm/payType',
-      );
-      return response.data!
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    } on DioException catch (e) {
-      debugPrint('getDepositType Dio error: ${e.message}');
-      rethrow;
-    } catch (e) {
-      debugPrint('getDepositType unexpected error: $e');
-      rethrow;
-    }
-  }
+    final codes = <String, List<Map<String, dynamic>>>{};
 
-  /// GET /mobile/comm/stat
-  /// 통계 정보를 키별로 리스트 형태로 반환
-  Future<Map<String, List<Map<String, dynamic>>>> _getStat() async {
-    try {
-      final response = await DioCookieClient.http.get<Map<String, dynamic>>(
-        '/mobile/comm/stat',
-      );
-      final data = response.data!;
-
-      // value가 List<dynamic>이므로 cast 메서드로 바로 Map<String, dynamic> 리스트로 변환
-      return data.map<String, List<Map<String, dynamic>>>(
-        (key, value) =>
-            MapEntry(key, (value as List).cast<Map<String, dynamic>>()),
-      );
-    } on DioException catch (e) {
-      debugPrint('getStat Dio error: ${e.message}');
-      rethrow;
-    } catch (e) {
-      debugPrint('getStat unexpected error: $e');
-      rethrow;
+    for (final rst in results) {
+      codes[rst.first['grpCmnCd']] = rst;
     }
-  }
 
-  Future<void> getStat(BuildContext context) async {
-    final comCodesMap = await _getStat();
-    if (context.mounted) {
-      context.read<ComCodeProvider>().setComCodes(comCodesMap);
-    }
+    if (!context.mounted) return;
+    context.read<ComCodeProvider>().setComCodes(codes);
   }
 }

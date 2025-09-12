@@ -17,7 +17,7 @@ class PoService {
     try {
       String formattedRqstDate = DateFormat('yyyyMMdd').format(rqstDate);
       await DioCookieClient.http.post(
-        '/cust/po',
+        '/c/po',
         data: <String, dynamic>{
           'po': <String, dynamic>{
             'zipCd': zipCd,
@@ -45,7 +45,7 @@ class PoService {
   Future<void> cancelOrder({required Map<String, dynamic> po}) async {
     try {
       await DioCookieClient.http.delete(
-        '/cust/po',
+        '/c/po',
         data: <String, dynamic>{'po': po},
       );
     } on DioException catch (e) {
@@ -72,7 +72,7 @@ class PoService {
 
     try {
       final resp = await DioCookieClient.http.get<List<dynamic>>(
-        "/cust/po",
+        "/c/po",
         queryParameters: queryParams,
       );
       return (resp.data ?? []).cast<Map<String, dynamic>>();

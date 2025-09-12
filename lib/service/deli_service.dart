@@ -5,30 +5,35 @@ import 'package:intl/intl.dart';
 
 class DeliService {
   /// 배송 목록 조회
-  /// [deliDate]가 주어지면 'yyyy-MM-dd' 포맷으로 query parameter 에 전달,
+  /// [deliDt]가 주어지면 'yyyy-MM-dd' 포맷으로 query parameter 에 전달,
   /// 없으면 전체(서버에서는 7일 전부터 필터링)
-  Future<List<Map<String, dynamic>>> getDeliList({DateTime? deliDate}) async {
+  Future<List<Map<String, dynamic>>> selectDeliList({
+    String? deliDiv,
+    DateTime? deliDt,
+  }) async {
     // queryParameters 맵 준비
     final queryParameters = <String, String>{};
-    if (deliDate != null) {
+
+    if (deliDiv != null && deliDiv.isNotEmpty) {
+      queryParameters['deliDiv'] = deliDiv;
+    }
+
+    if (deliDt != null) {
       // ISO 포맷에서 날짜 부분만 잘라내기
-      final formatted = DateFormat('yyyy-MM-dd').format(deliDate);
-      queryParameters['deliDate'] = formatted; // ex: '2025-06-05'
+      final formattedDt = DateFormat('yyyyMMdd').format(deliDt);
+      queryParameters['deliDt'] = formattedDt;
     }
 
     try {
-      final response = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/deli',
+      final resp = await DioCookieClient.http.get<List<dynamic>>(
+        '/c/deli',
         queryParameters: queryParameters,
       );
-      // response.data 가 List<dynamic> 이라고 가정하고,
-      // 각 요소를 Map<String, dynamic> 으로 캐스트
-      return response.data
-              ?.map((e) => Map<String, dynamic>.from(e as Map))
-              .toList() ??
-          [];
+      return (resp.data ?? []).cast<Map<String, dynamic>>();
     } on DioException catch (e) {
-      debugPrint('getDeliList error: ${e.response?.statusCode} ${e.message}');
+      debugPrint(
+        'selectDeliList error: ${e.response?.statusCode} ${e.message}',
+      );
       rethrow;
     }
   }
