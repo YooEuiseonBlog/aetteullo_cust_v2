@@ -6,6 +6,7 @@ import 'package:aetteullo_cust/function/color_utils.dart';
 import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/observer/route_observer.dart';
 import 'package:aetteullo_cust/provider/user_provider.dart';
+import 'package:aetteullo_cust/screen/order/order_list_screen.dart';
 import 'package:aetteullo_cust/screen/orderhist/order_hist_dtl_screen.dart';
 import 'package:aetteullo_cust/service/common_service.dart';
 import 'package:aetteullo_cust/service/dio_service.dart';
@@ -397,6 +398,17 @@ class _OrderHistScreenState extends State<OrderHistScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => OrderListScreen()),
+          );
+        },
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+        child: Icon(Icons.add_shopping_cart),
+      ),
       appBar: const MobileAppBar(
         title: Text(
           '주문내역',

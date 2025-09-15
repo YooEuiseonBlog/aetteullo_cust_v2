@@ -40,9 +40,12 @@ class DeliService {
 
   // 배송 확정 제출
   /// [item] 은 서버에 넘길 단일 Map 객체 (Java 쪽에서는 ConversionUtils.parseMap 로 처리)
-  Future<void> submitFix({required Map<String, dynamic> item}) async {
+  Future<void> fixDeliList({
+    required List<Map<String, dynamic>> deliList,
+  }) async {
     try {
-      await DioCookieClient.http.post('/mobile/deli', data: {'item': item});
+      if (deliList.isEmpty) throw Exception('deliList가 빈 리스트입니다.');
+      await DioCookieClient.http.post('/c/deli', data: {'deliList': deliList});
     } on DioException catch (e) {
       debugPrint('submitConfirm error: ${e.response?.statusCode} ${e.message}');
       rethrow;

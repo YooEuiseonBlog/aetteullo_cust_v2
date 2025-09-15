@@ -24,7 +24,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
   final DeliService _deliService = DeliService();
   final RtnService _rtnService = RtnService();
 
-  bool _isLoading = false;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -32,87 +32,50 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
     _items = (widget.deliMap['items'] as List<dynamic>)
         .map((i) => Map<String, dynamic>.from(i))
         .toList();
-    _deliStatList = context.read<ComCodeProvider>().comCodes['deliStat'] ?? [];
+    _deliStatList = context.read<ComCodeProvider>().comCodes['deli_stat'] ?? [];
   }
 
-  Future<void> _submitFix({required Map<String, dynamic> item}) async {
-    if (_isLoading) return;
+  Future<void> _fixDeliList({
+    required List<Map<String, dynamic>> deliList,
+  }) async {
+    if (_isSubmitting) return;
 
     try {
-      _isLoading = true;
-      await _deliService.submitFix(item: item);
+      _isSubmitting = true;
+      await _deliService.fixDeliList(deliList: deliList);
 
+      final List<String> itemNmList = [];
       // local modify
-      item['fixYn'] = 'Y';
-      item['fixQty'] = item['deliQty'] as double;
-
-      final itemNm = item['itemNm'];
+      for (var di in deliList) {
+        di['fixYn'] = 'Y';
+        di['fixQty'] = di['qty'] - di['rtnQty'];
+        itemNmList.add(di['itemNm']);
+      }
 
       final deliStatNm = _deliStatList
-          .where((s) => s['key'] == '3')
-          .first['name'];
+          .where((s) => s['cmnCd'] == '3')
+          .first['cmnCdNm'];
+
       setState(() {
         widget.deliMap['stat'] = '3';
         widget.deliMap['statNm'] = deliStatNm;
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('$itemNm이(가) 확정되었습니다.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${itemNmList.join(",")} 이(가) 확정되었습니다.')),
+        );
       }
     } on Exception catch (e) {
       debugPrint('$e');
-      final itemNm = item['itemNm'];
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$itemNm이(가) 확정 중에 에러가 발생하였습니다.')),
-        );
-      }
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _submitRtn({required Map<String, dynamic> item}) async {
-    if (_isLoading) return;
-
-    try {
-      _isLoading = true;
-      // api request
-      await _rtnService.submitRtn(item: item, memo: '반품 신청');
-
-      // local data modify
-      item['fixYn'] = 'Y';
-      item['fixQty'] = item['deliQty'] - item['rtnQty'];
-      final deliStatNm = _deliStatList
-          .where((s) => s['key'] == '3')
-          .first['name'];
-      setState(() {
-        widget.deliMap['stat'] = '3';
-        widget.deliMap['statNm'] = deliStatNm;
-      });
-
-      final itemNm = item['itemNm'];
-
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('$itemNm이(가) 반품하였습니다.')));
-      }
-    } on Exception catch (e) {
-      debugPrint('$e');
-      final itemNm = item['itemNm'];
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$itemNm이(가) 반품 중에 에러가 발생하였습니다.')),
-        );
+        ).showSnackBar(SnackBar(content: Text('품목 확정 중에 에러가 발생하였습니다.')));
       }
     } finally {
       setState(() {
-        _isLoading = false;
+        _isSubmitting = false;
       });
     }
   }
@@ -278,7 +241,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                     return _buildItemCard(item: item);
                   },
                   separatorBuilder: (context, index) => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
+                    padding: EdgeInsets.symmetric(vertical: 5),
                     child: Divider(
                       color: Colors.grey, // 구분선 색
                       thickness: 1, // 선 굵기
@@ -304,7 +267,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${item['itemNm']} ',
+            '${item['itemNm']} (${item['mnfct']})',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 10),
@@ -347,10 +310,42 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('제조사'),
+                          const Text('단가'),
                           Text(
-                            '${item['mnfct'] != null && (item['mnfct'] as String?)!.isNotEmpty ? item['mnfct'] : '-'}',
+                            formatCurrency(item['price']),
                             style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '확정',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '${(item['fixQty'] as double? ?? 0.0).toInt()}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '반품',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '${(item['rtnQty'] as double? ?? 0.0).toInt()}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
                           ),
                         ],
                       ),
@@ -360,6 +355,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
               ),
             ],
           ),
+          SizedBox(height: 8),
           if (widget.deliMap['stat'] != null &&
               int.parse(widget.deliMap['stat']) >= 3 &&
               item['fixYn'] == 'N') ...[
@@ -376,7 +372,8 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       textStyle: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     onPressed: () async {
-                      await _submitFix(item: item);
+                      item['rtnQty'] = 0.0;
+                      await _fixDeliList(deliList: [item]);
                     },
                     child: const Text('확정'),
                   ),
@@ -392,11 +389,10 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       textStyle: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     onPressed: () async {
-                      if (_isLoading) return;
+                      if (_isSubmitting) return;
                       // maxQty 를 double 로 계산
                       final maxQty =
-                          (item['deliQty'] as double) -
-                          (item['rtnQty'] as double);
+                          (item['qty'] as double) - (item['rtnQty'] as double);
                       final qty = await _askReturnQuantityDialog(
                         context,
                         maxQty,
@@ -404,7 +400,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       if (qty != null) {
                         // 실수형으로 담아서 서버에 전송
                         item['rtnQty'] = qty;
-                        await _submitRtn(item: item);
+                        await _fixDeliList(deliList: [item]);
                       }
                     },
                     child: const Text('반품'),

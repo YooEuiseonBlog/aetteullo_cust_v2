@@ -551,12 +551,12 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                               });
                             },
                             onClick: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ItemScreen(item: item),
-                                ),
-                              );
+                              // Navigator.push(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //     builder: (_) => ItemScreen(item: item),
+                              //   ),
+                              // );
                             },
                           );
                         },

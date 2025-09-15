@@ -117,7 +117,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                   ),
                 ),
 
-                // 2) 좋아요 버튼
+                // 2) 상세 버튼
                 Positioned(
                   left: 8,
                   top: 8,

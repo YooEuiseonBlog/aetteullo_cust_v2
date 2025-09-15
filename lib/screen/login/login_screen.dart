@@ -34,8 +34,8 @@ class _LoginScreenState extends State<LoginScreen> {
     // idController.text = 'yoo_eui_seon';
     _loadAutoLoginPref();
     // idController.text = 'error_open';
-    idController.text = 'hi';
-    pwdController.text = '1234';
+    idController.text = 'oe_world';
+    pwdController.text = '5252';
   }
 
   Future<void> _loadAutoLoginPref() async {

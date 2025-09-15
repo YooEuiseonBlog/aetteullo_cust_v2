@@ -6,7 +6,7 @@ class PaymentService {
   Future<List<Map<String, dynamic>>> selectPaymentList() async {
     try {
       final rawList = await DioCookieClient.http.get<List<dynamic>>(
-        '/mobile/payment',
+        '/c/payment',
       );
       return (rawList.data ?? []).cast<Map<String, dynamic>>();
     } on DioException catch (e) {
