@@ -2,6 +2,7 @@ import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
 import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/card/item_card_v4.dart';
+import 'package:aetteullo_cust/widget/nodata/no_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -34,9 +35,8 @@ class _PromotionTabState extends State<PromotionTab> {
   Future<void> _loadPromoItems() async {
     setState(() => _isLoading = true);
     try {
-      final items = await _itemService.searchItemList();
-      _promoItems = items.where((i) => i['promoYn'] == 'Y').toList();
-
+      final items = await _itemService.searchItemList(isPromo: true);
+      _promoItems = items;
       setState(() {});
     } catch (e) {
       debugPrint('Error loading favorites: $e');
@@ -184,7 +184,7 @@ class _PromotionTabState extends State<PromotionTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _promoItems.isEmpty
-              ? const Center(child: Text('프로모션 행사 품목이 없습니다.'))
+              ? NoData()
               : GridView.builder(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 30,
