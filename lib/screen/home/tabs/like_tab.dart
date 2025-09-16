@@ -2,6 +2,7 @@ import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
 import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/card/item_card_v4.dart';
+import 'package:aetteullo_cust/widget/nodata/no_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -193,7 +194,7 @@ class _LikeTabState extends State<LikeTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _likeItems.isEmpty
-              ? const Center(child: Text('관심 품목이 없습니다.'))
+              ? NoData()
               : GridView.builder(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 30,

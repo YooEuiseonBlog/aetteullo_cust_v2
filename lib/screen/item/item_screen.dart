@@ -65,7 +65,7 @@ class _ItemScreenState extends State<ItemScreen> {
           // === 이미지 갤러리 영역 ===
           _buildImageGallerySection(),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 5),
 
           // === 품목 정보 영역 ===
           _buildProductInfoSection(),
@@ -380,13 +380,13 @@ class _ItemScreenState extends State<ItemScreen> {
 
           Container(width: 1, height: 40, color: Colors.grey[200]),
 
-          // 수량
+          // 메인 카테고리
           Expanded(
             child: _buildStatusItem(
-              icon: Icons.inventory_2_outlined,
+              icon: Icons.category_outlined,
               iconColor: Colors.orange,
-              label: '수량',
-              value: (_item['qty'] as double?)?.toStringAsFixed(0) ?? '0.0',
+              label: '카테고리',
+              value: _item['mainCtgry'] ?? '미분류',
             ),
           ),
 
