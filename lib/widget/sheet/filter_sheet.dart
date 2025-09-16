@@ -62,199 +62,209 @@ class _FilterSheetState extends State<FilterSheet>
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      expand: false,
-      minChildSize: 0.6,
-      initialChildSize: 0.6,
-      maxChildSize: 0.6,
-      builder: (context, scrollCtr) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        child: Column(
-          children: [
-            // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  '필터',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-
-            // Tabs
-            TabBar(
-              controller: _tabController,
-              tabs: _tabs.map((t) => Tab(text: t)).toList(),
-              labelColor: Colors.black87,
-              indicatorColor: Colors.green,
-            ),
-            const SizedBox(height: 10),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
+    return SafeArea(
+      child: DraggableScrollableSheet(
+        expand: false,
+        minChildSize: 0.6,
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        builder: (context, scrollCtr) => Container(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(context).viewPadding.bottom + 16,
+          ),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          child: Column(
+            children: [
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // ── 카테고리 탭 ──
-                  ListView(
-                    controller: scrollCtr,
-                    dragStartBehavior: DragStartBehavior.down,
-                    padding: EdgeInsets.zero,
-                    children: [
-                      const SizedBox(height: 10),
-                      const Text(
-                        '카테고리',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        children: _mainCategories.map((cat) {
-                          final selected = _selectedCategories.contains(cat);
-                          return _MobileFilterChip(
-                            label: cat, // String을 직접 사용
-                            selected: selected,
-                            onSelected: (sel) => setState(() {
-                              sel
-                                  ? _selectedCategories.add(cat)
-                                  : _selectedCategories.remove(cat);
-                            }),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                  const Text(
+                    '필터',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-
-                  // ── 가격대 탭 ──
-                  ListView(
-                    controller: scrollCtr,
-                    dragStartBehavior: DragStartBehavior.down,
-                    padding: EdgeInsets.zero,
-                    children: [
-                      const Text(
-                        '가격대',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      RangeSlider(
-                        values: _selectedRange,
-                        min: _rangeMin,
-                        max: _rangeMax,
-                        divisions: 20,
-                        labels: RangeLabels(
-                          _formatPrice(_selectedRange.start),
-                          _formatPrice(_selectedRange.end),
-                        ),
-                        activeColor: Colors.green,
-                        onChanged: (r) => setState(() => _selectedRange = r),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(_formatPrice(_selectedRange.start)),
-                          ),
-                          const Text('~'),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(_formatPrice(_selectedRange.end)),
-                          ),
-                        ],
-                      ),
-                    ],
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
-            ),
 
-            const SizedBox(height: 8),
+              // Tabs
+              TabBar(
+                controller: _tabController,
+                tabs: _tabs.map((t) => Tab(text: t)).toList(),
+                labelColor: Colors.black87,
+                indicatorColor: Colors.green,
+              ),
+              const SizedBox(height: 10),
 
-            // 선택된 Chip
-            if (_selectedCategories.isNotEmpty || _hasCustomRange) ...[
-              const Divider(),
-              SizedBox(
-                height: 40,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+              // Tab Views
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    // ── 카테고리 탭 ──
+                    ListView(
+                      controller: scrollCtr,
+                      dragStartBehavior: DragStartBehavior.down,
+                      padding: EdgeInsets.zero,
                       children: [
-                        for (var cat in _selectedCategories)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: _MobileChip(
+                        const SizedBox(height: 10),
+                        const Text(
+                          '카테고리',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          children: _mainCategories.map((cat) {
+                            final selected = _selectedCategories.contains(cat);
+                            return _MobileFilterChip(
                               label: cat, // String을 직접 사용
-                              onDeleted: () => setState(
-                                () => _selectedCategories.remove(cat),
-                              ),
-                            ),
-                          ),
-                        if (_hasCustomRange)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: _MobileChip(
-                              label:
-                                  '${_formatPrice(_selectedRange.start)} ~ ${_formatPrice(_selectedRange.end)}',
-                              onDeleted: () => setState(
-                                () => _selectedRange = widget.initialRange,
-                              ),
-                            ),
-                          ),
+                              selected: selected,
+                              onSelected: (sel) => setState(() {
+                                sel
+                                    ? _selectedCategories.add(cat)
+                                    : _selectedCategories.remove(cat);
+                              }),
+                            );
+                          }).toList(),
+                        ),
                       ],
+                    ),
+
+                    // ── 가격대 탭 ──
+                    ListView(
+                      controller: scrollCtr,
+                      dragStartBehavior: DragStartBehavior.down,
+                      padding: EdgeInsets.zero,
+                      children: [
+                        const Text(
+                          '가격대',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        RangeSlider(
+                          values: _selectedRange,
+                          min: _rangeMin,
+                          max: _rangeMax,
+                          divisions: 20,
+                          labels: RangeLabels(
+                            _formatPrice(_selectedRange.start),
+                            _formatPrice(_selectedRange.end),
+                          ),
+                          activeColor: Colors.green,
+                          onChanged: (r) => setState(() => _selectedRange = r),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[100],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(_formatPrice(_selectedRange.start)),
+                            ),
+                            const Text('~'),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[100],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(_formatPrice(_selectedRange.end)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              // 선택된 Chip
+              if (_selectedCategories.isNotEmpty || _hasCustomRange) ...[
+                const Divider(),
+                SizedBox(
+                  height: 40,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var cat in _selectedCategories)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: _MobileChip(
+                                label: cat, // String을 직접 사용
+                                onDeleted: () => setState(
+                                  () => _selectedCategories.remove(cat),
+                                ),
+                              ),
+                            ),
+                          if (_hasCustomRange)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: _MobileChip(
+                                label:
+                                    '${_formatPrice(_selectedRange.start)} ~ ${_formatPrice(_selectedRange.end)}',
+                                onDeleted: () => setState(
+                                  () => _selectedRange = widget.initialRange,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
+              ],
+
+              const SizedBox(height: 8),
+
+              // 적용 버튼
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 25,
+                  vertical: 10,
+                ),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.green,
+                    textStyle: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () {
+                    final sendRange = _hasCustomRange ? _selectedRange : null;
+                    widget.onApply?.call(_selectedCategories, sendRange);
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('적용'),
+                ),
               ),
             ],
-
-            const SizedBox(height: 8),
-
-            // 적용 버튼
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.green,
-                  textStyle: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                onPressed: () {
-                  final sendRange = _hasCustomRange ? _selectedRange : null;
-                  widget.onApply?.call(_selectedCategories, sendRange);
-                  Navigator.of(context).pop();
-                },
-                child: const Text('적용'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
