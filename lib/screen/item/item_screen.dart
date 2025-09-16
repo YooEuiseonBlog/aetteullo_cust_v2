@@ -197,25 +197,25 @@ class _ItemScreenState extends State<ItemScreen> {
   // 품목 정보 섹션
   Widget _buildProductInfoSection() {
     return Expanded(
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Builder(
           builder: (context) {
             if (_item.isEmpty) {
-              return Center(
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(40),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -244,24 +244,300 @@ class _ItemScreenState extends State<ItemScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [Text('품목명'), Text(_item['itemNm'])]),
-                Row(
-                  children: [Text('단가'), Text(formatCurrency(_item['price']))],
-                ),
-                Row(
-                  children: [
-                    Text('단가'),
-                    Text('${(_item['isLiked'] as bool?)?.toString()}'),
-                  ],
-                ),
-                Row(children: [Text('단위'), Text(_item['unitNm'])]),
-                Row(children: [Text('제조사'), Text(_item['mnfct'])]),
-                Row(children: [Text('제조국'), Text(_item['origin'])]),
+                // 상품명 및 가격 카드
+                _buildMainInfoCard(),
+
+                const SizedBox(height: 12),
+
+                // 상품 상태 카드
+                _buildStatusCard(),
+
+                const SizedBox(height: 12),
+
+                // 상품 상세 정보 카드
+                _buildDetailInfoCard(),
+
+                const SizedBox(height: 20),
               ],
             );
           },
         ),
       ),
+    );
+  }
+
+  // 메인 정보 카드 (상품명, 가격)
+  Widget _buildMainInfoCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _item['itemNm'] ?? '상품명 없음',
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '단가',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${formatCurrency(_item['price'])}원',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
+                  ),
+                ],
+              ),
+              if (_item['unitNm'] != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '단위: ${_item['unitNm']}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[700],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 상태 정보 카드 (좋아요, 수량, 프로모션)
+  Widget _buildStatusCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // 좋아요 상태
+          Expanded(
+            child: _buildStatusItem(
+              icon: (_item['isLiked'] as bool?) == true
+                  ? Icons.favorite
+                  : Icons.favorite_border,
+              iconColor: (_item['isLiked'] as bool?) == true
+                  ? Colors.red
+                  : Colors.grey,
+              label: '좋아요',
+              value: (_item['isLiked'] as bool?) == true ? '좋아함' : '일반',
+            ),
+          ),
+
+          Container(width: 1, height: 40, color: Colors.grey[200]),
+
+          // 수량
+          Expanded(
+            child: _buildStatusItem(
+              icon: Icons.inventory_2_outlined,
+              iconColor: Colors.orange,
+              label: '수량',
+              value: (_item['qty'] as double?)?.toStringAsFixed(0) ?? '0.0',
+            ),
+          ),
+
+          Container(width: 1, height: 40, color: Colors.grey[200]),
+
+          // 프로모션
+          Expanded(
+            child: _buildStatusItem(
+              icon: (_item['isPromo'] as bool?) == true
+                  ? Icons.local_offer
+                  : Icons.local_offer_outlined,
+              iconColor: (_item['isPromo'] as bool?) == true
+                  ? Colors.green
+                  : Colors.grey,
+              label: '프로모션',
+              value: (_item['isPromo'] as bool?) == true ? '진행중' : '없음',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 상태 아이템 위젯
+  Widget _buildStatusItem({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required String value,
+  }) {
+    return Column(
+      children: [
+        Icon(icon, color: iconColor, size: 24),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  // 상세 정보 카드 (제조사, 원산지)
+  Widget _buildDetailInfoCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '상품 정보',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[800],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 제조사
+          if (_item['mnfct'] != null)
+            _buildDetailInfoRow(
+              icon: Icons.business,
+              label: '제조사',
+              value: _item['mnfct'],
+            ),
+
+          if (_item['mnfct'] != null && _item['origin'] != null)
+            const SizedBox(height: 12),
+
+          // 원산지
+          if (_item['origin'] != null)
+            _buildDetailInfoRow(
+              icon: Icons.public,
+              label: '원산지',
+              value: _item['origin'],
+            ),
+        ],
+      ),
+    );
+  }
+
+  // 상세 정보 행 위젯
+  Widget _buildDetailInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.blue[50],
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 20, color: Colors.blue[600]),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
