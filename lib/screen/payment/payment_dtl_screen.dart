@@ -1,9 +1,9 @@
 import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
 import 'package:aetteullo_cust/widget/etc/info_field.dart';
+import 'package:aetteullo_cust/widget/image/custom_cached_network_image.dart';
 import 'package:aetteullo_cust/widget/navigationbar/mobile_bottom_navigation_bar.dart';
 import 'package:aetteullo_cust/widget/section/expandable_section.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class PaymentDtlScreen extends StatefulWidget {
@@ -56,12 +56,12 @@ class _PaymentDtlScreenState extends State<PaymentDtlScreen> {
                 ),
                 InfoField(
                   label: '결제일',
-                  value: formatYyyyMMdd(_item['purDate'] as String, '-'),
+                  value: formatYyyyMMdd(_item['purDt'] as String, '-'),
                 ),
                 InfoField(
                   label: '구매 금액',
                   value: Text(
-                    '${formatCurrency(_item['purAmnt'])}원',
+                    '${formatCurrency(_item['purAmt'])}원',
                     style: const TextStyle(
                       fontWeight: FontWeight.normal,
                       fontSize: 16,
@@ -71,7 +71,7 @@ class _PaymentDtlScreenState extends State<PaymentDtlScreen> {
                 InfoField(
                   label: '결제 금액',
                   value: Text(
-                    '${formatCurrency(_item['payAmnt'])}원',
+                    '${formatCurrency(_item['payAmt'])}원',
                     style: const TextStyle(
                       fontWeight: FontWeight.normal,
                       fontSize: 16,
@@ -89,7 +89,7 @@ class _PaymentDtlScreenState extends State<PaymentDtlScreen> {
                     ),
                   ),
                   value: Text(
-                    '${formatCurrency(_item['purAmnt'])}원',
+                    '${formatCurrency(_item['purAmt'])}원',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.blue,
@@ -145,7 +145,12 @@ class _PaymentDtlScreenState extends State<PaymentDtlScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: CachedNetworkImage(imageUrl: item['image1'])),
+                Expanded(
+                  child: CustomCachedNetworkImage(
+                    imageUrl: item['img1'],
+                    height: 120,
+                  ),
+                ),
                 Expanded(
                   flex: 2,
                   child: Padding(

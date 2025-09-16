@@ -16,18 +16,18 @@ class PaymentScreen extends StatefulWidget {
 
 class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
   final double _height = 90;
-  late final PaymentService _paymentService;
+  late final PurService _paymentService;
   List<Map<String, dynamic>> _paymentList = [];
   double get _totRmnAmnt => _paymentList.fold(
     0.0,
-    (acc, payment) => acc + (payment['rmnAmnt'] as double),
+    (acc, payment) => acc + (payment['rmnAmt'] as double),
   );
 
   @override
   void initState() {
     super.initState();
-    _paymentService = PaymentService();
-    _loadPaymentList();
+    _paymentService = PurService();
+    _loadPurList();
   }
 
   @override
@@ -38,7 +38,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    _loadPaymentList();
+    _loadPurList();
   }
 
   @override
@@ -47,8 +47,8 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
     super.dispose();
   }
 
-  Future<void> _loadPaymentList() async {
-    var rawList = await _paymentService.selectPaymentList();
+  Future<void> _loadPurList() async {
+    var rawList = await _paymentService.selectPurList();
     setState(() {
       _paymentList = rawList;
     });
@@ -70,7 +70,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
                     itemCount: _paymentList.length,
                     itemBuilder: (context, index) {
                       final payment = _paymentList[index];
-                      return _buildDeliCard(item: payment);
+                      return _buildPurCard(item: payment);
                     },
                   );
                 },
@@ -84,7 +84,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
     );
   }
 
-  Widget _buildDeliCard({required Map<String, dynamic> item}) {
+  Widget _buildPurCard({required Map<String, dynamic> item}) {
     final List<Map<String, dynamic>> items = (item['items'] as List)
         .cast<Map<String, dynamic>>();
 
@@ -115,7 +115,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  '${formatCurrency(item['rmnAmnt'])}원',
+                  '${formatCurrency(item['rmnAmt'])}원',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.blue,
@@ -133,7 +133,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
                     const Text('구매 금액:'),
                     const SizedBox(width: 10),
                     Text(
-                      '${formatCurrency(item['purAmnt'])}원',
+                      '${formatCurrency(item['purAmt'])}원',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -144,7 +144,7 @@ class _PaymentScreenState extends State<PaymentScreen> with RouteAware {
                     const Text('결제 금액:'),
                     const SizedBox(width: 10),
                     Text(
-                      '${formatCurrency(item['payAmnt'])}원',
+                      '${formatCurrency(item['payAmt'])}원',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],

@@ -29,7 +29,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
   bool _isLoading = false;
   late final List<Map<String, dynamic>> _payments;
   double _prePymAmnt = 0.0;
-  final PaymentService _paymentService = PaymentService();
+  final PurService _paymentService = PurService();
   final TextEditingController _limitAmntCtrl = TextEditingController();
   final TextEditingController _unLimitAmntCtrl = TextEditingController();
   bool _isUsedPrePymAmt = false;
