@@ -288,6 +288,7 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
 
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       builder: (context) {
         return StatefulBuilder(
