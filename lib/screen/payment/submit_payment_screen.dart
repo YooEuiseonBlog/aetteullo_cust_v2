@@ -28,25 +28,25 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
   static const String _baseUrl = API_BASE_URL;
   bool _isLoading = false;
   late final List<Map<String, dynamic>> _payments;
-  double _prePymAmnt = 0.0;
-  final PurService _paymentService = PurService();
+  double _prePayAmt = 0.0;
+  final PurService _purService = PurService();
   final TextEditingController _limitAmntCtrl = TextEditingController();
   final TextEditingController _unLimitAmntCtrl = TextEditingController();
   bool _isUsedPrePymAmt = false;
 
-  String get _partnerCd => _payments.first['partnerCd'];
-  double get _totRmnAmnt => _payments.fold<double>(
+  String get _ptnrCd => _payments.first['ptnrCd'];
+  double get _totRmnAmt => _payments.fold<double>(
     0.0,
-    (acc, p) => acc + ((p['rmnAmnt'] as num?)?.toDouble() ?? 0.0),
+    (acc, p) => acc + ((p['rmnAmt'] as num?)?.toDouble() ?? 0.0),
   );
 
   double get _realRmnAmnt => _isUsedPrePymAmt
-      ? (_totRmnAmnt - _prePymAmnt) >= 0
-            ? (_totRmnAmnt - _prePymAmnt)
+      ? (_totRmnAmt - _prePayAmt) >= 0
+            ? (_totRmnAmt - _prePayAmt)
             : 0.0
-      : _totRmnAmnt;
+      : _totRmnAmt;
 
-  double get _usePrePymAmt => min(_prePymAmnt, _totRmnAmnt);
+  double get _usePrePymAmt => min(_prePayAmt, _totRmnAmt);
 
   PaymentMethod? _selectedMethod;
 
@@ -65,11 +65,11 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
     },
   ];
 
-  Future<void> _loadPrePymAmt() async {
-    final rawMap = await _paymentService.selectPrePym();
-    final amt = (rawMap['amt'] as int? ?? 0).toDouble();
+  Future<void> _loadPrePayAmt() async {
+    final prepay = await _purService.selectPrePay();
+    final amt = (prepay['amt'] as double? ?? 0.0);
     setState(() {
-      _prePymAmnt = amt;
+      _prePayAmt = amt;
     });
   }
 
@@ -77,7 +77,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
   void initState() {
     super.initState();
     _payments = [...widget.payments.cast<Map<String, dynamic>>()];
-    _loadPrePymAmt();
+    _loadPrePayAmt();
     _unLimitAmntCtrl.text = formatCurrency(_realRmnAmnt);
     _limitAmntCtrl.text = formatCurrency(_realRmnAmnt);
   }
@@ -142,7 +142,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
         amt = min(amt.toDouble(), _realRmnAmnt).toInt();
       }
 
-      if (_prePymAmnt <= 0 && amt <= 0) {
+      if (_prePayAmt <= 0 && amt <= 0) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('결제 금액이 없습니다.')));
@@ -160,7 +160,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
             'byrMblNo': user.phone,
             'byrEmail': user.email,
             'industCd': user.idstCd,
-            'ptnrCd': _partnerCd,
+            'ptnrCd': _ptnrCd,
           },
         );
 
@@ -178,9 +178,9 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
           ),
         );
       } else {
-        await _paymentService.payPrePymAmt(
-          ptnrCd: _partnerCd,
-          amt: _totRmnAmnt.toInt(),
+        await _purService.payPrePymAmt(
+          ptnrCd: _ptnrCd,
+          amt: _totRmnAmt.toInt(),
           prdNm: '${user.idstNm}_대금',
           byrNm: user.usrNm,
           byrMblNo: user.phone,
@@ -215,7 +215,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
                 children: [
                   const Text('결제금액', style: TextStyle(fontSize: 16)),
                   Text(
-                    '${formatCurrency(_totRmnAmnt)}원',
+                    '${formatCurrency(_totRmnAmt)}원',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -234,7 +234,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
                     children: [
                       Checkbox(
                         value: _isUsedPrePymAmt,
-                        onChanged: _prePymAmnt > 0
+                        onChanged: _prePayAmt > 0
                             ? (val) {
                                 setState(() {
                                   debugPrint('$val');
@@ -256,7 +256,7 @@ class _SubmitPaymentScreenState extends State<SubmitPaymentScreen> {
                     ],
                   ),
                   Text(
-                    '${formatCurrency(_prePymAmnt)}원',
+                    '${formatCurrency(_prePayAmt)}원',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,

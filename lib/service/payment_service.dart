@@ -15,10 +15,10 @@ class PurService {
     }
   }
 
-  Future<Map<String, dynamic>> selectPrePym() async {
+  Future<Map<String, dynamic>> selectPrePay() async {
     try {
       final response = await DioCookieClient.http.get<Map<String, dynamic>>(
-        '/mobile/payment/prepym',
+        '/c/prepay',
       );
 
       // 응답이 Map인지 안전하게 캐스팅
