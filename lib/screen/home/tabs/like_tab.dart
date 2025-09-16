@@ -23,7 +23,7 @@ class _LikeTabState extends State<LikeTab> {
   @override
   void initState() {
     super.initState();
-    _loadLikeItems();
+    _loadLikeItemList();
   }
 
   @override
@@ -31,15 +31,12 @@ class _LikeTabState extends State<LikeTab> {
     super.dispose();
   }
 
-  Future<void> _loadLikeItems() async {
+  Future<void> _loadLikeItemList() async {
     setState(() => _isLoading = true);
     try {
-      final items = await _itemService.searchItemList();
+      final items = await _itemService.searchItemList(isLiked: true);
       setState(() {
-        _likeItems = items
-            .where((i) => i['like'] == 'Y')
-            .map((i) => {...i, 'qty': 0.0})
-            .toList();
+        _likeItems = items.map((i) => {...i, 'qty': 0.0}).toList();
       });
     } catch (e) {
       debugPrint('Error loading favorites: $e');
@@ -56,7 +53,7 @@ class _LikeTabState extends State<LikeTab> {
   Future<void> _toggleLike({required Map<String, dynamic> item}) async {
     try {
       await _itemService.toggleLike(items: [item]);
-      _loadLikeItems();
+      _loadLikeItemList();
     } catch (e) {
       debugPrint('Error toggling like: $e');
     }
@@ -225,7 +222,7 @@ class _LikeTabState extends State<LikeTab> {
                             builder: (_) => ItemScreen(item: item),
                           ),
                         );
-                        _loadLikeItems();
+                        _loadLikeItemList();
                       },
                     );
                   },

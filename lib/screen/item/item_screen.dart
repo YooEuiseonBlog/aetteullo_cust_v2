@@ -1,13 +1,7 @@
-import 'package:aetteullo_cust/function/etc.dart';
 import 'package:aetteullo_cust/function/format_utils.dart';
-import 'package:aetteullo_cust/screen/basket/basket_screen.dart';
-import 'package:aetteullo_cust/service/basket_service.dart';
-import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
-import 'package:aetteullo_cust/widget/button/gradient_button.dart';
 import 'package:aetteullo_cust/widget/image/custom_cached_network_image.dart';
 import 'package:aetteullo_cust/widget/navigationbar/mobile_bottom_navigation_bar.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 class ItemScreen extends StatefulWidget {
@@ -21,459 +15,253 @@ class ItemScreen extends StatefulWidget {
 }
 
 class _ItemScreenState extends State<ItemScreen> {
-  Map<String, dynamic> _item = {};
-  final ItemService _itemService = ItemService();
-  final BasketService _basketService = BasketService();
-
-  // 읽기 전용 상태
-  bool readOnly = false;
-
-  // 좋아요 버튼 실행 상태 플래그
-  bool _isLoading = false;
-
-  // 현재 선택된 이미지 인덱스
   int selectedImageIndex = 0;
+  Map<String, dynamic> _item = {};
 
-  // 유효한 이미지 URL 리스트
-  late List<String> itemImages;
+  // 썸네일 이미지 리스트 - null과 빈 문자열 제거
+  List<String> get thumbnailImages {
+    if (_item.isEmpty) return [];
+
+    return List.generate(
+      5,
+      (index) => _item['img${index + 1}'] as String?,
+    ).where((img) => img != null && img.isNotEmpty).cast<String>().toList();
+  }
 
   @override
   void initState() {
     super.initState();
-    _item = widget.item;
-    if (_item['qty'] == null) {
-      _item['qty'] = 0.0;
-    }
-    readOnly = widget.readOnly;
-
-    // 모든 이미지 URL을 수집하고 빈 문자열은 제외
-    final rawImages = <String>[
-      _item['image1'] ?? '',
-      _item['image2'] ?? '',
-      _item['image3'] ?? '',
-      _item['image4'] ?? '',
-      _item['image5'] ?? '',
-    ];
-    itemImages = rawImages.where((url) => url.isNotEmpty).toList();
+    _item = {...widget.item, 'qty': 0.0};
   }
 
-  Future<void> _saveBasketItems() async {
-    var msg = '';
-    if (_isLoading) return;
-
-    if (_item['qty'] <= 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('수량이 0개 이상이어야 합니다.')));
-      return;
-    }
-
-    _isLoading = true;
-
-    try {
-      await _basketService.upsertBsktItems(items: [_item], context: context);
-      msg = "장바구니에 품목을 추가했습니다.";
-    } on DioException catch (e) {
-      debugPrint("error: $e");
-      msg = "장바구니 추가 중에 문제가 발생하였습니다. 잠시 후에 다시 시도해주세요.";
-    } finally {
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text("장바구니 이동"),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [Text(msg), const Text("장바구니로 이동하시겠습니까?")],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context); // 다이얼로그만 닫기
-                  setState(() {
-                    _item['qty'] = 0;
-                  });
-                },
-                child: const Text("취소"),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context); // 다이얼로그 닫기
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const BasketScreen(),
-                    ),
-                  );
-                },
-                child: const Text("확인"),
-              ),
-            ],
-          ),
-        );
-      }
-      _isLoading = false;
-    }
-  }
-
-  void _handleLikeButton() async {
-    if (_isLoading) return;
-    _isLoading = true;
-
-    // 서버 API 호출
-    try {
-      await _itemService.toggleLike(items: [_item]);
-
-      // 로컬 상태 토글
+  // 이미지 에러 처리 공통 메서드
+  void _handleImageError(String url, dynamic error) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       setState(() {
-        _item['isLiked'] = !_item['isLiked'];
-        if (mounted) {
-          final itemNm = _item['itemNm'] as String? ?? '';
-          final message = getLikeMessage(itemNm, _item['isLiked'] as bool);
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(message)));
+        // 에러 발생한 이미지를 원본 데이터에서 제거
+        for (int i = 1; i <= 5; i++) {
+          if (_item['img$i'] == url) {
+            _item['img$i'] = null;
+            break;
+          }
+        }
+
+        // 인덱스 조정
+        if (selectedImageIndex >= thumbnailImages.length) {
+          selectedImageIndex = thumbnailImages.isNotEmpty ? 0 : 0;
         }
       });
-    } on Exception catch (e) {
-      debugPrint('_handleLikeButton error: $e');
-    } finally {
-      _isLoading = false;
-    }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final formattedPrice = formatCurrency(_item['price']);
-
-    final existingCategories = [
-      _item['mainCtgry'],
-      _item['midCtgry'],
-      _item['subCtgry'],
-    ].where((c) => c.isNotEmpty).join('/');
-
     return Scaffold(
-      backgroundColor: Colors.white,
-      resizeToAvoidBottomInset: false,
-      appBar: const MobileAppBar(title: '품목 정보', showNotification: false),
-      bottomNavigationBar: const MobileBottomNavigationBar(),
+      backgroundColor: Colors.grey[50],
+      appBar: const MobileAppBar(title: '품목 정보'),
       body: Column(
         children: [
-          // 상단 이미지와 썸네일을 겹치기 위한 Stack 영역
-          Container(
-            width: MediaQuery.of(context).size.width,
-            height: 350,
-            color: Colors.black12,
-            child: Stack(
-              children: [
-                // 큰 이미지
-                Positioned.fill(
-                  child: itemImages.isNotEmpty
-                      ? CustomCachedNetworkImage(
-                          width: MediaQuery.of(context).size.width,
-                          height: 300,
-                          imageUrl: itemImages[selectedImageIndex],
-                          fit: BoxFit.cover,
-                          onError: (url, error) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (!mounted) return;
-                              setState(() {
-                                itemImages.remove(url);
-                                if (selectedImageIndex >= itemImages.length) {
-                                  selectedImageIndex = itemImages.isNotEmpty
-                                      ? 0
-                                      : -1;
-                                }
-                              });
-                            });
-                          },
-                          placeholder: Container(
-                            color: Colors.grey[200],
-                            child: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          ),
-                          errorWidget: Container(
-                            color: Colors.grey,
-                            child: const Icon(
-                              Icons.image_not_supported,
-                              color: Colors.white,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: Colors.grey,
-                          child: const Center(
-                            child: Icon(
-                              Icons.image_not_supported,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                ),
-                // 썸네일 행 (이미지 하단에 반투명 배경으로 겹침)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(itemImages.length, (index) {
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedImageIndex = index;
-                            });
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Stack(
-                              children: [
-                                CustomCachedNetworkImage(
-                                  width: 50,
-                                  height: 50,
-                                  imageUrl: itemImages[index],
-                                  onError: (url, error) {
-                                    WidgetsBinding.instance
-                                        .addPostFrameCallback((_) {
-                                          if (!mounted) return;
-                                          setState(() {
-                                            itemImages.remove(url);
-                                            if (selectedImageIndex >=
-                                                itemImages.length) {
-                                              selectedImageIndex =
-                                                  itemImages.isNotEmpty
-                                                  ? 0
-                                                  : -1;
-                                            }
-                                          });
-                                        });
-                                  },
-                                  placeholder: Container(
-                                    color: Colors.grey[200],
-                                    child: const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  ),
-                                  errorWidget: Container(
-                                    color: Colors.grey,
-                                    child: const Icon(
-                                      Icons.image_not_supported,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                // 선택 여부에 따라 투명도 조절하는 검정 오버레이
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  color: Colors.black.withValues(
-                                    alpha: selectedImageIndex == index
-                                        ? 0.1
-                                        : 0.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // 품목 정보 영역
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.only(top: 28, left: 24, right: 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(18),
-                  topRight: Radius.circular(18),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1), // 그림자 색상 및 투명도
-                    spreadRadius: 2, // 그림자의 확산 정도
-                    blurRadius: 5, // 그림자의 흐림 정도
-                    offset: const Offset(0, -1), // 그림자의 위치 조정 (x, y)
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 품목명과 좋아요 버튼
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _item['itemNm'],
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (!readOnly)
-                        IconButton(
-                          icon: Icon(
-                            _item['like'] == 'Y'
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            color: _item['like'] == 'Y'
-                                ? Colors.red
-                                : Colors.grey,
-                            size: 30,
-                          ),
-                          onPressed: _handleLikeButton,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$formattedPrice 원',
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (widget.item['promoYn'] == 'Y') ...[
-                            const SizedBox(width: 10),
-                            const Chip(
-                              backgroundColor: Colors.green,
-                              elevation: 0,
-                              side: BorderSide.none,
-                              labelStyle: TextStyle(color: Colors.white),
-                              label: Text('할인'),
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (!readOnly) buildItemQtyControl(),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  const Divider(),
-                  const SizedBox(height: 10),
-                  // 상세 정보
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          buildRowInfo(label: '카테고리', info: existingCategories),
-                          const SizedBox(height: 4),
-                          buildRowInfo(label: '단위', info: '${_item['unitNm']}'),
-                          const SizedBox(height: 4),
-                          buildRowInfo(
-                            label: '원산지/제조사',
-                            info: '${_item['origin']}/${_item['mnfct']}',
-                          ),
-                          const SizedBox(height: 4),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Spacer 추가하여 버튼을 하단에 고정
-                  const SizedBox(height: 20),
-                  if (!readOnly)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: GradientButton(
-                        title: '장바구니 담기',
-                        onTap: () => _saveBasketItems(),
-                      ),
-                    ),
-                  const SizedBox(height: 20), // 버튼과 화면 하단 사이 간격
-                ],
-              ),
-            ),
-          ),
+          // === 이미지 갤러리 영역 ===
+          _buildImageGallerySection(),
+
+          const SizedBox(height: 16),
+
+          // === 품목 정보 영역 ===
+          _buildProductInfoSection(),
         ],
       ),
+      bottomNavigationBar: const MobileBottomNavigationBar(),
     );
   }
 
-  Container buildItemQtyControl() {
+  // 이미지 갤러리 섹션
+  Widget _buildImageGallerySection() {
+    return SizedBox(
+      width: double.infinity,
+      height: 400,
+      child: thumbnailImages.isEmpty
+          ? _buildNoImageWidget()
+          : _buildImageCarousel(),
+    );
+  }
+
+  // 이미지가 없을 때 위젯
+  Widget _buildNoImageWidget() {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.grey.withValues(alpha: 0.15),
-        border: Border.all(style: BorderStyle.none),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          InkWell(
-            onTap: () {
-              setState(() {
-                if (_item['qty'] > 0) {
-                  _item['qty'] -= 1.0;
-                }
-              });
-            },
-            child: Icon(
-              Icons.remove,
-              color: Colors.grey.withValues(alpha: 0.5),
+      color: Colors.grey[100],
+      child: const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.image_not_supported_outlined,
+              size: 60,
+              color: Colors.grey,
             ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  blurRadius: 1,
-                  spreadRadius: 1,
-                  color: Colors.black.withValues(alpha: 0.1),
-                ),
-              ],
+            SizedBox(height: 8),
+            Text(
+              '이미지가 없습니다',
+              style: TextStyle(color: Colors.grey, fontSize: 16),
             ),
-            child: Text(
-              '${(_item['qty'] as double? ?? 0.0).toInt()}',
-              style: const TextStyle(fontSize: 15),
-            ),
-          ),
-          const SizedBox(width: 6),
-          InkWell(
-            onTap: () {
-              setState(() {
-                _item['qty'] += 1.0;
-              });
-            },
-            child: Icon(Icons.add, color: Colors.grey.withOpacity(0.5)),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Row buildRowInfo({required String label, required String info}) {
-    return Row(
+  // 이미지 캐러셀 위젯
+  Widget _buildImageCarousel() {
+    return Column(
       children: [
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
+        // 메인 이미지 - 풀 사이즈
         Expanded(
-          flex: 2,
-          child: Text(info, style: const TextStyle(fontSize: 16)),
+          child: CustomCachedNetworkImage(
+            imageUrl: thumbnailImages[selectedImageIndex],
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover, // cover로 변경하여 가득 채움
+            onError: _handleImageError,
+            placeholderColor: Colors.grey[100],
+            errorColor: Colors.grey[100],
+            placeholder: const Center(child: CircularProgressIndicator()),
+            errorWidget: const Icon(
+              Icons.image_not_supported_outlined,
+              color: Colors.grey,
+              size: 50,
+            ),
+          ),
         ),
+
+        // 썸네일 리스트 (이미지가 2개 이상일 때만 표시)
+        if (thumbnailImages.length > 1) _buildThumbnailList(),
       ],
+    );
+  }
+
+  // 썸네일 리스트
+  Widget _buildThumbnailList() {
+    return Container(
+      height: 80,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: thumbnailImages.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final isSelected = selectedImageIndex == index;
+
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                selectedImageIndex = index;
+              });
+            },
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected ? Colors.blue : Colors.grey[300]!,
+                  width: isSelected ? 2 : 1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: CustomCachedNetworkImage(
+                  imageUrl: thumbnailImages[index],
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                  onError: _handleImageError,
+                  placeholderColor: Colors.grey[100],
+                  errorColor: Colors.grey[100],
+                  placeholder: const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  errorWidget: const Icon(
+                    Icons.image_not_supported_outlined,
+                    color: Colors.grey,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // 품목 정보 섹션
+  Widget _buildProductInfoSection() {
+    return Expanded(
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Builder(
+          builder: (context) {
+            if (_item.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(Icons.info_outline, size: 48, color: Colors.grey),
+                    SizedBox(height: 16),
+                    Text(
+                      '품목 정보',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      '이 영역에 품목 상세 정보가 표시됩니다.',
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [Text('품목명'), Text(_item['itemNm'])]),
+                Row(
+                  children: [Text('단가'), Text(formatCurrency(_item['price']))],
+                ),
+                Row(
+                  children: [
+                    Text('단가'),
+                    Text('${(_item['isLiked'] as bool?)?.toString()}'),
+                  ],
+                ),
+                Row(children: [Text('단위'), Text(_item['unitNm'])]),
+                Row(children: [Text('제조사'), Text(_item['mnfct'])]),
+                Row(children: [Text('제조국'), Text(_item['origin'])]),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

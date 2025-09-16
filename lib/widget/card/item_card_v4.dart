@@ -42,7 +42,7 @@ class _ItemCardV4State extends State<ItemCardV4> {
                 // 1) 배경 이미지
                 Positioned.fill(
                   child: CachedNetworkImage(
-                    imageUrl: widget.item['image1'] ?? '',
+                    imageUrl: widget.item['img1'] ?? '',
                     fit: BoxFit.cover,
                     placeholder: (_, __) =>
                         const Center(child: CircularProgressIndicator()),
@@ -226,7 +226,7 @@ class QuantityController extends StatelessWidget {
     this.height,
   });
 
-  Widget _actionButton(IconData icon, VoidCallback onTap) {
+  Widget _actionButton(IconData icon, VoidCallback? onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -249,7 +249,7 @@ class QuantityController extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
