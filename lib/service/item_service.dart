@@ -68,4 +68,12 @@ class ItemService {
       throw Exception('Data parsing failed: ${e.message}');
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectPoItemList({int? range}) async {
+    final resp = await DioCookieClient.http.get<List<dynamic>>(
+      '/c/item/po',
+      queryParameters: <String, dynamic>{'range': range},
+    );
+    return (resp.data ?? []).cast<Map<String, dynamic>>();
+  }
 }

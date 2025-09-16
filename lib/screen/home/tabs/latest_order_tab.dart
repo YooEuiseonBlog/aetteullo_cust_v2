@@ -2,6 +2,7 @@ import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
 import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/card/item_card_v4.dart';
+import 'package:aetteullo_cust/widget/nodata/no_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -16,7 +17,7 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
   final BasketService _basketService = BasketService();
   final ItemService _itemService = ItemService();
 
-  final List<Map<String, dynamic>> _orderItems = [];
+  List<Map<String, dynamic>> _poItems = [];
   bool _isLoading = false;
   bool _isSubmitting = false;
 
@@ -34,8 +35,11 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
   Future<void> _loadLatestOrderItems() async {
     setState(() => _isLoading = true);
     try {
-      // final items = await _itemService.getLatestPoItemList();
-      // _orderItems = items.map((item) => {...item, 'qty': 0.0}).toList();
+      final items = await _itemService.selectPoItemList();
+
+      setState(() {
+        _poItems = items;
+      });
     } catch (e) {
       debugPrint('Error loading LatestOrderItems: $e');
       if (mounted) {
@@ -181,8 +185,8 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
         Expanded(
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
-              : _orderItems.isEmpty
-              ? const Center(child: Text('프로모션 행사 품목이 없습니다.'))
+              : _poItems.isEmpty
+              ? NoData()
               : GridView.builder(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 30,
@@ -194,9 +198,9 @@ class _LatestOrderTabState extends State<LatestOrderTab> {
                     crossAxisSpacing: 8, // 열 간격
                     childAspectRatio: 0.65, // 너비/높이 비율
                   ),
-                  itemCount: _orderItems.length,
+                  itemCount: _poItems.length,
                   itemBuilder: (context, index) {
-                    final item = _orderItems[index];
+                    final item = _poItems[index];
                     return ItemCardV4(
                       item: item,
                       onClickBtn: () {

@@ -24,7 +24,7 @@ class _PromotionTabState extends State<PromotionTab> {
   @override
   void initState() {
     super.initState();
-    _loadPromoItems();
+    _loadPromoItemList();
   }
 
   @override
@@ -32,7 +32,7 @@ class _PromotionTabState extends State<PromotionTab> {
     super.dispose();
   }
 
-  Future<void> _loadPromoItems() async {
+  Future<void> _loadPromoItemList() async {
     setState(() => _isLoading = true);
     try {
       final items = await _itemService.searchItemList(isPromo: true);
