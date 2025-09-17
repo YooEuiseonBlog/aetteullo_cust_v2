@@ -48,7 +48,6 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
       // local modify
       for (var di in deliList) {
         di['fixYn'] = 'Y';
-        di['fixQty'] = di['qty'] - di['rtnQty'];
         itemNmList.add(di['itemNm']);
       }
 
@@ -373,6 +372,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                     ),
                     onPressed: () async {
                       item['rtnQty'] = 0.0;
+                      item['fixQty'] = item['qty'] - item['rtnQty'];
                       await _fixDeliList(deliList: [item]);
                     },
                     child: const Text('확정'),
@@ -400,6 +400,7 @@ class _DeliDtlScreenState extends State<DeliDtlScreen> {
                       if (qty != null) {
                         // 실수형으로 담아서 서버에 전송
                         item['rtnQty'] = qty;
+                        item['fixQty'] = item['qty'] - item['rtnQty'];
                         await _fixDeliList(deliList: [item]);
                       }
                     },
