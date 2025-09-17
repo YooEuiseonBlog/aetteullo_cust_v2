@@ -34,22 +34,23 @@ class _DeliScreenState extends State<DeliScreen>
       .where((d) => d['deliDiv'] == '0')
       .where(
         (d) =>
-            _deliDt == null ||
-            _deliDt != null &&
-                d['deliDt'] == DateFormat('yyyyMMdd').format(_deliDt!),
-      )
-      .toList();
-  List<Map<String, dynamic>> get _rDeliList => _deliList
-      .where((d) => d['deliDiv'] == '1')
-      .where(
-        (d) =>
-            _deliDt == null ||
-            _deliDt != null &&
-                d['deliDt'] == DateFormat('yyyyMMdd').format(_deliDt!),
+            _selectDt == null ||
+            _selectDt != null &&
+                d['deliDt'] == DateFormat('yyyyMMdd').format(_selectDt!),
       )
       .toList();
 
-  DateTime? _deliDt;
+  List<Map<String, dynamic>> _rtnList = [];
+  List<Map<String, dynamic>> get _dispRtnList => _rtnList
+      .where(
+        (r) =>
+            _selectDt == null ||
+            _selectDt != null &&
+                r['rtnDt'] == DateFormat('yyyyMMdd').format(_selectDt!),
+      )
+      .toList();
+
+  DateTime? _selectDt;
 
   @override
   void initState() {
@@ -58,12 +59,13 @@ class _DeliScreenState extends State<DeliScreen>
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
           setState(() {
-            _deliDt = null;
+            _selectDt = null;
           });
         }
       });
     // _initSse();
     _loadDeliList();
+    _loadRtnList();
   }
 
   // void _initSse() async {
@@ -130,7 +132,7 @@ class _DeliScreenState extends State<DeliScreen>
     if (_isLoading) return;
     setState(() => _isLoading = true);
     try {
-      _deliList = await _deliService.selectDeliList(deliDt: _deliDt);
+      _deliList = await _deliService.selectDeliList(deliDt: _selectDt);
       setState(() {});
     } catch (e) {
       debugPrint('_getDeliList err: $e');
@@ -140,26 +142,37 @@ class _DeliScreenState extends State<DeliScreen>
     }
   }
 
+  Future<void> _loadRtnList() async {
+    try {
+      final rst = await _deliService.selectRtnList();
+      setState(() {
+        _rtnList = rst;
+      });
+    } catch (e) {
+      debugPrint('$e');
+    }
+  }
+
   Future<void> _pickDate() async {
     final today = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _deliDt ?? today,
+      initialDate: _selectDt ?? today,
       firstDate: today.subtract(const Duration(days: 365)),
       lastDate: today,
     );
     if (picked != null) {
-      setState(() => _deliDt = picked);
+      setState(() => _selectDt = picked);
     }
   }
 
   void _clearDate() {
-    setState(() => _deliDt = null);
+    setState(() => _selectDt = null);
   }
 
   String get _formattedDateChip {
-    if (_deliDt == null) return '';
-    return DateFormat('yyyy-MM-dd').format(_deliDt!);
+    if (_selectDt == null) return '';
+    return DateFormat('yyyy-MM-dd').format(_selectDt!);
   }
 
   @override
@@ -267,8 +280,8 @@ class _DeliScreenState extends State<DeliScreen>
 
   Widget _buildRtnCard(Map<String, dynamic> deli) {
     final rtnDateStr =
-        (deli['rtnDate'] is String && (deli['rtnDate'] as String).isNotEmpty)
-        ? formatYyyyMMdd(deli['rtnDate'], '-')
+        (deli['rtnDt'] is String && (deli['rtnDt'] as String).isNotEmpty)
+        ? formatYyyyMMdd(deli['rtnDt'], '-')
         : '-';
 
     return Container(
@@ -335,9 +348,9 @@ class _DeliScreenState extends State<DeliScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('주문번호'),
+                        const Text('입고번호'),
                         Text(
-                          deli['poNo'] as String? ?? '',
+                          deli['inNo'] as String? ?? '',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.blue,
@@ -345,49 +358,51 @@ class _DeliScreenState extends State<DeliScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 3),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('배송일'),
+                        const Text('제조사'),
                         Text(
-                          deli['deliDate'] as String? ?? '-',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('주문수량'),
-                        Text(
-                          '${(deli['poQty'] as num? ?? 0.0).toInt()}개',
+                          '${(deli['mnfct'])}',
                           style: const TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.normal,
+                            fontWeight: FontWeight.bold,
                             color: Colors.black87,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 3),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('단위'),
+                        Text(
+                          '${(deli['unitNm'])}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('반품수량'),
                         Text(
-                          '${(deli['rtnQty'] as num).toInt()}개',
+                          '${(deli['qty'] as num? ?? 0.0).toInt()}개',
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
+                            color: Colors.green,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
                   ],
                 ),
               ),
@@ -428,7 +443,7 @@ class _DeliScreenState extends State<DeliScreen>
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                if (_deliDt != null) ...[
+                if (_selectDt != null) ...[
                   Chip(
                     backgroundColor: Colors.white,
                     label: Text(_formattedDateChip),
@@ -472,13 +487,13 @@ class _DeliScreenState extends State<DeliScreen>
                       return Center(child: CircularProgressIndicator());
                     }
 
-                    if (_rDeliList.isEmpty) {
+                    if (_dispRtnList.isEmpty) {
                       return NoData();
                     }
 
                     return ListView.builder(
-                      itemCount: _rDeliList.length,
-                      itemBuilder: (_, i) => _buildRtnCard(_rDeliList[i]),
+                      itemCount: _dispRtnList.length,
+                      itemBuilder: (_, i) => _buildRtnCard(_dispRtnList[i]),
                     );
                   },
                 ),

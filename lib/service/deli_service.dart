@@ -51,4 +51,9 @@ class DeliService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectRtnList() async {
+    final resp = await DioCookieClient.http.get<List<dynamic>>('/c/deli/rtn');
+    return (resp.data ?? []).cast<Map<String, dynamic>>();
+  }
 }
