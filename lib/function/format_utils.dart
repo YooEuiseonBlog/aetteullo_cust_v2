@@ -96,9 +96,9 @@ String getOrHyphen(Object? value, [Object? alt]) {
   return value.toString();
 }
 
-int calculateDiscountRate(double? originalPrice, double? currentPrice) {
-  double orgPrice = originalPrice ?? 0.0;
-  double curPrice = currentPrice ?? 0.0;
+int calculateDiscountRate(num? originalPrice, num? currentPrice) {
+  double orgPrice = (originalPrice ?? 0).toDouble();
+  double curPrice = (currentPrice ?? 0).toDouble();
 
   if (orgPrice <= 0 || curPrice >= orgPrice) return 0;
 

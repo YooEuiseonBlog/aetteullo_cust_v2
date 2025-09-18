@@ -94,10 +94,9 @@ class _ItemCardV4State extends State<ItemCardV4> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if ((widget.item['mnfctCom'] as String?)?.isNotEmpty ??
-                        false)
+                    if ((widget.item['mnfct'] as String?)?.isNotEmpty ?? false)
                       Text(
-                        widget.item['mnfctCom'],
+                        widget.item['mnfct'],
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -110,8 +109,7 @@ class _ItemCardV4State extends State<ItemCardV4> {
                       style: const TextStyle(fontSize: 12),
                     ),
                     const SizedBox(height: 4),
-                    if (((widget.item['promoYn'] as String? ?? 'N')) ==
-                        'Y') ...[
+                    if (widget.item['isPromo']) ...[
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -125,7 +123,7 @@ class _ItemCardV4State extends State<ItemCardV4> {
                             ),
                           ),
                           Text(
-                            '${(widget.item['rate'] as double? ?? 0.0).toInt()}%',
+                            '${calculateDiscountRate(widget.item['originalPrice'], widget.item['price'])}%',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.blue,
