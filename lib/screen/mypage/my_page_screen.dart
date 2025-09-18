@@ -76,7 +76,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                     ),
                     Center(
                       child: Text(
-                        '일반',
+                        user.grdNm ?? '일반',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,

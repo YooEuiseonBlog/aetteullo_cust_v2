@@ -25,12 +25,22 @@ class User {
   final String? idstBizTyp;
   final String? idstCoNo;
 
-  // 기본 창고 정보 (새로 추가)
+  // 기본 창고 정보
   final int? basicWhId;
   final String? basicWhNm;
   final String? basicWhZipCd;
   final String? basicWhAddr;
   final String? basicWhAddrDtl;
+
+  // 파트너 정보
+  final String? ptnrCd;
+  final String? ptnrNm;
+
+  // 등급 정보
+  final int? grdId;
+  final String? grdCd;
+  final String? grdNm;
+  final String? grdDesc;
 
   User({
     this.usrId,
@@ -62,6 +72,12 @@ class User {
     this.basicWhZipCd,
     this.basicWhAddr,
     this.basicWhAddrDtl,
+    this.ptnrCd,
+    this.ptnrNm,
+    this.grdId,
+    this.grdCd,
+    this.grdNm,
+    this.grdDesc,
   });
 
   User.empty()
@@ -93,7 +109,13 @@ class User {
       basicWhNm = null,
       basicWhZipCd = null,
       basicWhAddr = null,
-      basicWhAddrDtl = null;
+      basicWhAddrDtl = null,
+      ptnrCd = null,
+      ptnrNm = null,
+      grdId = null,
+      grdCd = null,
+      grdNm = null,
+      grdDesc = '';
 
   bool get isEmpty => loginId.isEmpty;
 
@@ -132,6 +154,12 @@ class User {
       basicWhZipCd: sn(json['basicWhZipCd']),
       basicWhAddr: sn(json['basicWhAddr']),
       basicWhAddrDtl: sn(json['basicWhAddrDtl']),
+      ptnrCd: sn(json['ptnrCd']),
+      ptnrNm: sn(json['ptnrNm']),
+      grdId: i(json['grdId']),
+      grdCd: sn(json['grdCd']),
+      grdNm: sn(json['grdNm']),
+      grdDesc: sn(json['grdDesc']),
     );
   }
 
@@ -165,5 +193,11 @@ class User {
     'basicWhZipCd': basicWhZipCd,
     'basicWhAddr': basicWhAddr,
     'basicWhAddrDtl': basicWhAddrDtl,
+    'ptnrCd': ptnrCd,
+    'ptnrNm': ptnrNm,
+    'grdId': grdId,
+    'grdCd': grdCd,
+    'grdNm': grdNm,
+    'grdDesc': grdDesc,
   };
 }
