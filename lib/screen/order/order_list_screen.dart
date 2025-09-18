@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aetteullo_cust/function/etc.dart';
 import 'package:aetteullo_cust/function/format_utils.dart';
 import 'package:aetteullo_cust/observer/route_observer.dart';
+import 'package:aetteullo_cust/screen/item/item_screen.dart';
 import 'package:aetteullo_cust/service/basket_service.dart';
 import 'package:aetteullo_cust/service/item_service.dart';
 import 'package:aetteullo_cust/widget/appbar/mobile_app_bar.dart';
@@ -552,12 +553,12 @@ class _OrderListScreenState extends State<OrderListScreen> with RouteAware {
                               });
                             },
                             onClick: () {
-                              // Navigator.push(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //     builder: (_) => ItemScreen(item: item),
-                              //   ),
-                              // );
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ItemScreen(item: item),
+                                ),
+                              );
                             },
                           );
                         },

@@ -246,7 +246,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                if (widget.item['promoYn'] == 'Y') ...[
+                if (widget.item['isPromo']) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
