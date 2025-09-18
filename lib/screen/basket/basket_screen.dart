@@ -506,7 +506,10 @@ class _BasketScreenState extends State<BasketScreen> {
                         mnfct: bkItem['mnfct'],
                         isPromo: bkItem['isPromo'],
                         originalPrice: bkItem['originalPrice'],
-                        rate: bkItem['rate'] as double?,
+                        rate: calculateDiscountRate(
+                          bkItem['originalPrice'],
+                          bkItem['price'],
+                        ).toDouble(),
                         onEditOptionsPressed: () {
                           showOptionSheet(item: bkItem);
                         },

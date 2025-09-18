@@ -259,7 +259,7 @@ class ItemCardV2State extends State<ItemCardV2> {
                         ),
                       ),
                       Text(
-                        '${(widget.item['rate'] as double).toInt()}%',
+                        '${calculateDiscountRate(widget.item['originalPrice'], widget.item['price'])}%',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.blue,
